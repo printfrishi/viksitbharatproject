@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARVAT SURAKSHA — Application Prototype (Demo)</title>
+<style>
+:root{
+  --bg:#F4F7F6; --surface:#FFFFFF; --primary:#0E3440; --primary-deep:#0B2830;
+  --accent:#E1783A; --accent-soft:#FBEADD; --pine:#2E7D5B; --glacier:#1F6F8B;
+  --ink:#16323B; --muted:#55707A; --line:#D9E3E0;
+  --ok:#2E7D5B; --warn:#B57A1E; --bad:#C24E3A;
+  --ok-soft:#E4F2EC; --warn-soft:#FBF2DF; --bad-soft:#F9E7E2;
+  --radius:14px; --radius-s:10px;
+  --shadow:0 1px 3px rgba(11,40,48,.08),0 4px 14px rgba(11,40,48,.06);
+  --font-heading:'Liberation Sans','Carlito',Arial,sans-serif;
+  --font-body:'Carlito','Liberation Sans',Arial,sans-serif;
+  --font-num:'Liberation Mono','Courier New',monospace;
+  --base:16px;
+}
+html.assist{--base:19px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:var(--base);}
+body{
+  font-family:var(--font-body); background:var(--bg); color:var(--ink);
+  line-height:1.55; -webkit-text-size-adjust:100%;
+}
+img,svg{max-width:100%;height:auto;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;font-size:1rem;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(12px,3vw,24px);}
+a{color:var(--glacier);}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:40;background:var(--primary-deep);color:#EAF2EF;
+  border-bottom:3px solid var(--accent);
+}
+.top-row{display:flex;align-items:center;gap:12px;padding:10px 0;}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1;}
+.brand .mark{width:clamp(34px,6vw,44px);height:auto;flex:none;}
+.brand h1{font-family:var(--font-heading);font-size:clamp(1.05rem,4.2vw,1.45rem);letter-spacing:.04em;line-height:1.15;white-space:nowrap;}
+.brand .kicker{font-family:var(--font-num);font-size:clamp(.55rem,2.2vw,.68rem);letter-spacing:.14em;text-transform:uppercase;color:#9FB8BC;margin-top:2px;}
+.top-ctrl{display:flex;gap:8px;flex:none;}
+.ctrl-btn{
+  background:rgba(255,255,255,.08);color:#EAF2EF;border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;line-height:1.2;
+}
+.ctrl-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+.ctrl-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+
+/* demo banner */
+.demo-strip{
+  background:var(--accent-soft);color:#7A3A12;font-size:clamp(.72rem,2.6vw,.82rem);
+  padding:6px 0;border-bottom:1px solid #F0D5BC;text-align:center;
+}
+.demo-strip b{font-weight:700;}
+
+/* ---------- tab strip ---------- */
+nav.tabs{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);}
+.tabs-row{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tabs-row::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:none;border:0;background:none;color:var(--muted);font-weight:600;
+  font-size:clamp(.78rem,2.8vw,.9rem);padding:12px 12px 10px;border-bottom:3px solid transparent;
+  white-space:nowrap;
+}
+.tab-btn[aria-selected="true"]{color:var(--primary);border-bottom-color:var(--accent);}
+.tab-btn:focus-visible{outline:2px solid var(--glacier);outline-offset:-2px;}
+
+/* ---------- layout & cards ---------- */
+main{padding:clamp(14px,3vw,24px) 0 48px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.grid{display:grid;gap:clamp(10px,2vw,16px);}
+.grid > *{min-width:0;}
+.g2{grid-template-columns:1fr;}
+.g3{grid-template-columns:1fr;}
+@media(min-width:640px){.g2{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(min-width:900px){.g3{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:clamp(14px,2.6vw,20px);box-shadow:var(--shadow);
+}
+.card.dark{background:var(--primary-deep);color:#EAF2EF;border-color:var(--primary-deep);}
+.card.band{background:var(--primary);color:#EAF2EF;border-color:var(--primary);}
+.card.soft{background:var(--accent-soft);border-color:#F0D5BC;}
+.section-title{
+  font-family:var(--font-heading);color:var(--primary);font-size:clamp(1.15rem,4vw,1.5rem);
+  margin:clamp(18px,3vw,28px) 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.section-title .bar{width:34px;height:5px;border-radius:3px;background:var(--accent);flex:none;}
+.lead{color:var(--muted);font-size:clamp(.88rem,3vw,1rem);margin-bottom:14px;max-width:70ch;}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:600;font-size:clamp(.68rem,2.4vw,.78rem);line-height:1.3;}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;}
+.chip.ok{background:var(--ok-soft);color:var(--ok);}
+.chip.warn{background:var(--warn-soft);color:var(--warn);}
+.chip.bad{background:var(--bad-soft);color:var(--bad);}
+.chip.info{background:#E3EEF3;color:var(--glacier);}
+.chip.slate{background:#E8EDEC;color:var(--primary);}
+.chip.saffron{background:var(--accent-soft);color:#B45A1E;}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:10px;border:1px solid transparent;
+  padding:10px 16px;font-weight:700;font-size:clamp(.85rem,3vw,.95rem);line-height:1.2;
+}
+.btn.primary{background:var(--accent);color:#fff;}
+.btn.primary:hover{filter:brightness(.95);}
+.btn.ghost{background:var(--surface);color:var(--primary);border-color:var(--line);}
+.btn.dark{background:var(--primary);color:#EAF2EF;}
+.btn.small{padding:6px 12px;font-size:.8rem;}
+.btn:focus-visible{outline:3px solid var(--glacier);outline-offset:2px;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* quick actions */
+.qa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+@media(min-width:720px){.qa-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.qa{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);
+}
+.qa:hover{border-color:var(--accent);}
+.qa .ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none;}
+.qa b{font-family:var(--font-heading);color:var(--primary);font-size:clamp(.85rem,3vw,.95rem);}
+.qa span{font-size:clamp(.7rem,2.5vw,.8rem);color:var(--muted);line-height:1.35;}
+
+/* steps strip */
+.steps{display:grid;gap:10px;grid-template-columns:1fr;}
+@media(min-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(min-width:960px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;position:relative;}
+.step .n{font-family:var(--font-num);font-weight:700;color:var(--accent);font-size:.85rem;}
+.step b{display:block;color:var(--primary);font-family:var(--font-heading);font-size:.92rem;margin:2px 0;}
+.step p{font-size:.78rem;color:var(--muted);line-height:1.4;}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:14px;}
+.field label{display:block;font-weight:700;color:var(--primary);font-size:.85rem;margin-bottom:6px;}
+.field .hint{font-weight:400;color:var(--muted);font-size:.75rem;margin-top:2px;}
+.field input[type=text],.field input[type=tel],.field select,.field textarea{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);
+}
+.field textarea{min-height:88px;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--glacier);border-color:var(--glacier);}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap;}
+.radio-row label{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;font-weight:600;font-size:.82rem;cursor:pointer;background:#fff;color:var(--ink);
+}
+.radio-row input{accent-color:var(--accent);}
+.radio-row label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:#8A4516;}
+.form2col{display:grid;gap:0 16px;grid-template-columns:1fr;}
+@media(min-width:640px){.form2col{grid-template-columns:1fr 1fr;}}
+.route-box{
+  border:1px dashed var(--glacier);background:#EAF3F7;border-radius:var(--radius-s);
+  padding:12px 14px;margin:6px 0 14px;font-size:.85rem;
+}
+.route-box b{color:var(--primary);}
+.route-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center;}
+
+/* ---------- alerts ---------- */
+.alert-card{border-left:6px solid var(--bad);}
+.alert-card.warn{border-left-color:var(--warn);}
+.alert-card.info{border-left-color:var(--glacier);}
+.alert-head{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px;}
+.alert-head h3{font-family:var(--font-heading);font-size:clamp(.95rem,3.4vw,1.1rem);color:var(--primary);flex:1 1 200px;min-width:0;}
+.alert-meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px;}
+.alert-meta .meta{
+  font-family:var(--font-num);font-size:clamp(.62rem,2.3vw,.72rem);color:var(--muted);
+  background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;
+}
+.pair-box{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;margin-top:10px;}
+.pair-box h4{font-family:var(--font-heading);color:var(--glacier);font-size:.85rem;margin-bottom:6px;}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px;}
+.contact{
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.contact b{font-family:var(--font-num);font-size:1.05rem;color:var(--primary);}
+.contact span{font-size:.72rem;color:var(--muted);}
+ul.checks{list-style:none;}
+ul.checks li{padding-left:24px;position:relative;margin:6px 0;font-size:.85rem;}
+ul.checks li::before{content:"";position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:4px;background:var(--ok-soft);}
+ul.checks li.good::before{background:var(--ok) content-box;border:3px solid var(--ok-soft);}
+ul.checks li.stop::before{background:var(--bad) content-box;border:3px solid var(--bad-soft);}
+
+/* ---------- case list & timeline ---------- */
+.case-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);width:100%;text-align:left;display:block;
+}
+.case-item:hover{border-color:var(--accent);}
+.case-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.case-id{font-family:var(--font-num);font-weight:700;color:var(--glacier);font-size:.82rem;}
+.case-top h3{font-family:var(--font-heading);color:var(--primary);font-size:clamp(.9rem,3.2vw,1rem);flex:1 1 220px;min-width:0;}
+.case-sub{font-size:.78rem;color:var(--muted);margin-top:4px;}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.filters .chip{cursor:pointer;border:1px solid transparent;}
+.filters .chip[aria-pressed="true"]{outline:2px solid var(--accent);}
+.timeline{list-style:none;margin:12px 0 0;position:relative;padding-left:26px;}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line);}
+.timeline li{position:relative;padding:0 0 16px;}
+.timeline .node{
+  position:absolute;left:-26px;top:2px;width:18px;height:18px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;
+}
+.timeline li.done .node{background:var(--ok);border-color:var(--ok);}
+.timeline li.done .node::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff;}
+.timeline li.current .node{border-color:var(--accent);background:var(--accent-soft);}
+.timeline li.current .node::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);}
+.timeline b{color:var(--primary);font-size:.88rem;}
+.timeline .when{font-family:var(--font-num);font-size:.68rem;color:var(--muted);margin-left:8px;}
+.timeline p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+.owner-box{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-s);padding:10px 14px;font-size:.85rem;margin-top:4px;}
+.owner-box b{color:var(--primary);}
+
+/* ---------- dialog ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(11,40,48,.55);z-index:60;display:none;
+  align-items:flex-end;justify-content:center;padding:0;
+}
+.overlay.open{display:flex;}
+@media(min-width:640px){.overlay{align-items:center;padding:24px;}}
+.dialog{
+  background:var(--surface);border-radius:18px 18px 0 0;width:100%;max-width:680px;max-height:86vh;
+  overflow-y:auto;padding:clamp(16px,3vw,24px);
+}
+@media(min-width:640px){.dialog{border-radius:18px;}}
+.dialog-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px;}
+.dialog-head h3{font-family:var(--font-heading);color:var(--primary);font-size:clamp(1rem,3.6vw,1.15rem);flex:1 1 240px;min-width:0;}
+.close-x{background:var(--bg);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:1rem;color:var(--ink);flex:none;}
+.proto-note{
+  margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;
+  font-size:.72rem;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+
+/* ---------- tables ---------- */
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface);}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:clamp(.76rem,2.7vw,.86rem);}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+th{background:var(--bg);color:var(--primary);font-family:var(--font-heading);font-size:.78rem;white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+td.num{font-family:var(--font-num);white-space:nowrap;}
+
+/* ---------- dashboard ---------- */
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);}
+.stat .v{font-family:var(--font-num);font-size:clamp(1.3rem,5vw,1.7rem);font-weight:700;color:var(--primary);}
+.stat .l{font-size:.74rem;color:var(--muted);margin-top:2px;line-height:1.35;}
+.stat .t{font-size:.62rem;font-family:var(--font-num);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.bars{display:grid;gap:8px;margin-top:8px;}
+.bar-row{display:grid;grid-template-columns:minmax(110px,150px) 1fr 44px;gap:10px;align-items:center;font-size:.78rem;}
+.bar-row .lbl{color:var(--primary);font-weight:600;}
+.bar-track{background:var(--bg);border:1px solid var(--line);border-radius:999px;height:14px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:999px;background:var(--glacier);min-width:2px;transition:width .4s ease;}
+.bar-fill.acc{background:var(--accent);}
+.bar-fill.ok{background:var(--ok);}
+.bar-fill.bad{background:var(--bad);}
+.bar-row .n{font-family:var(--font-num);text-align:right;color:var(--primary);}
+
+/* ---------- about ---------- */
+.duo{display:grid;gap:12px;grid-template-columns:1fr;}
+@media(min-width:720px){.duo{grid-template-columns:1fr 1fr;}}
+.duo ul{list-style:none;}
+.duo li{padding-left:26px;position:relative;margin:9px 0;font-size:.86rem;}
+.duo .is li::before{content:"✓";position:absolute;left:0;top:0;color:var(--ok);font-weight:700;}
+.duo .not li::before{content:"✕";position:absolute;left:0;top:0;color:var(--bad);font-weight:700;}
+.phase{border-left:4px solid var(--accent);background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:var(--radius-s);padding:12px 14px;}
+.phase .mo{font-family:var(--font-num);font-size:.7rem;color:var(--glacier);font-weight:700;letter-spacing:.06em;}
+.phase b{display:block;color:var(--primary);font-family:var(--font-heading);font-size:.92rem;margin:2px 0;}
+.phase p{font-size:.78rem;color:var(--muted);}
+
+/* footer / toast / misc */
+footer{background:var(--primary-deep);color:#9FB8BC;padding:22px 0;font-size:.76rem;}
+footer .wrap{display:grid;gap:6px;}
+footer b{color:#EAF2EF;font-family:var(--font-heading);}
+.toast{
+  position:fixed;left:50%;bottom:18px;transform:translate(-50%,80px);z-index:80;background:var(--primary);
+  color:#EAF2EF;border-radius:999px;padding:10px 18px;font-size:.82rem;font-weight:600;box-shadow:var(--shadow);
+  opacity:0;transition:all .3s ease;max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.emergency-card{border:2px solid var(--bad);background:var(--bad-soft);}
+.emergency-card h3{color:var(--bad);}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.assist-banner{display:none;background:#E3EEF3;border:1px solid var(--glacier);border-radius:var(--radius-s);padding:12px 14px;font-size:.86rem;margin-bottom:14px;}
+html.assist .assist-banner{display:block;}
+.mono{font-family:var(--font-num);}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<!-- ================= HEADER ================= -->
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 3 45 41H3L24 3Z" stroke="#EAF2EF" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M24 14 34 33H14L24 14Z" fill="#E1783A"/>
+        <path d="M14 33h20l3.4 6H10.6L14 33Z" fill="#1F6F8B"/>
+        <circle cx="24" cy="9" r="2.6" fill="#EAF2EF"/>
+      </svg>
+      <div style="min-width:0;">
+        <h1>PARVAT SURAKSHA</h1>
+        <div class="kicker" data-i18n="brand.kicker">Integrated Himalayan Resilience &amp; Development Framework — Prototype</div>
+      </div>
+    </div>
+    <div class="top-ctrl">
+      <button class="ctrl-btn" id="btnAssist" aria-pressed="false" data-i18n="ui.assist">Assist</button>
+      <button class="ctrl-btn" id="btnLang" aria-pressed="false">हिंदी</button>
+    </div>
+  </div>
+</header>
+<div class="demo-strip"><span data-i18n="ui.demo">PROTOTYPE DEMO — all data is simulated. Not connected to any live government system; real alerts come only from official channels.</span></div>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap tabs-row" role="tablist">
+    <button class="tab-btn" role="tab" aria-selected="true"  data-tab="home"   data-i18n="nav.home">Home</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="report"  data-i18n="nav.report">Report</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="track"   data-i18n="nav.track">Track</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="alerts"  data-i18n="nav.alerts">Alerts</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="converge" data-i18n="nav.conv">Convergence</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="circular" data-i18n="nav.circ">Circular Economy</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="dash"    data-i18n="nav.dash">Dashboard</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="about"   data-i18n="nav.about">About</button>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- ================= HOME ================= -->
+<section class="tab-panel active" id="panel-home" role="tabpanel">
+  <div class="assist-banner" id="assistBanner">
+    <b data-i18n="asst.h">Assisted access is on</b>
+    <p data-i18n="asst.p">Larger text mode for shared use. A resident without a smartphone can visit the Gram Panchayat assistance point, where a trained volunteer files and tracks reports on their behalf. Printed preparedness booklets and contact cards are kept at the desk.</p>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px;">
+    <div class="card dark">
+      <div class="chip saffron" style="margin-bottom:8px;"><span class="dot"></span><span data-i18n="home.topalert">CURRENT OFFICIAL ALERT</span></div>
+      <div id="homeAlert"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-family:var(--font-heading);color:var(--primary);font-size:clamp(1.1rem,4vw,1.35rem);" data-i18n="home.hello">Namaste, mountain citizen</h2>
+      <p class="lead" style="margin:6px 0 14px;" data-i18n="home.sub">One entry point for authorized alerts, issue reporting, scheme information and verified follow-through in the pilot Gram Panchayats.</p>
+      <div class="qa-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <button class="qa" data-goto="report">
+          <span class="ico" style="background:var(--accent);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+          <b data-i18n="qa.report">Report an issue</b><span data-i18n="qa.report.s">Spring, road, service gap or waste point</span>
+        </button>
+        <button class="qa" data-goto="track">
+          <span class="ico" style="background:var(--glacier);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+          <b data-i18n="qa.track">Track a case</b><span data-i18n="qa.track.s">Owner, milestones and escalation</span>
+        </button>
+        <button class="qa" data-goto="converge">
+          <span class="ico" style="background:var(--pine);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <b data-i18n="qa.schemes">Scheme convergence</b><span data-i18n="qa.schemes.s">What already funds your village</span>
+        </button>
+        <button class="qa" data-goto="alerts">
+          <span class="ico" style="background:var(--bad);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></span>
+          <b data-i18n="qa.alerts">Alerts &amp; preparedness</b><span data-i18n="qa.alerts.s">Official warnings, shown as issued</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="home.how">How PARVAT works</span></h2>
+  <div class="steps">
+    <div class="step"><span class="n" data-i18n="how.n1">STEP 1</span><b data-i18n="how.t1">Report or ask — one entry point</b><p data-i18n="how.p1">A simple form, a Panchayat assistance desk, or a trained volunteer. No need to know which department handles what.</p></div>
+    <div class="step"><span class="n" data-i18n="how.n2">STEP 2</span><b data-i18n="how.t2">Routed to a named owner</b><p data-i18n="how.p2">An approved routing matrix sends each accepted case to the responsible office and a named role — not a generic inbox.</p></div>
+    <div class="step"><span class="n" data-i18n="how.n3">STEP 3</span><b data-i18n="how.t3">Tracked through milestones</b><p data-i18n="how.p3">Acknowledgement → verification → decision → funding identified → work in progress → completion with evidence.</p></div>
+    <div class="step"><span class="n" data-i18n="how.n4">STEP 4</span><b data-i18n="how.t4">Escalated and verified</b><p data-i18n="how.p4">Overdue cases move up an approved chain; closures need proportionate evidence and are aggregated publicly.</p></div>
+  </div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section class="tab-panel" id="panel-report" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="rep.title">Report an issue or ask for a service</span></h2>
+  <p class="lead" data-i18n="rep.lead">You do not need to know which department is responsible — describe the issue and the approved routing matrix will send it to the right office. Every accepted case gets a tracking reference, a named owner and visible milestones.</p>
+
+  <div class="card emergency-card" style="margin-bottom:16px;">
+    <h3 style="font-family:var(--font-heading);font-size:clamp(.95rem,3.6vw,1.1rem);" data-i18n="rep.emg.h">⚠ Life-safety emergency?</h3>
+    <p style="font-size:.86rem;margin:4px 0 10px;" data-i18n="rep.emg.p">Do not use this form. Call the emergency numbers or follow the official SACHET alert instructions immediately. Existing emergency protocols always take priority over any platform workflow.</p>
+    <div class="contact-grid">
+      <div class="contact"><b>112</b><span data-i18n="emg.112">National emergency</span></div>
+      <div class="contact"><b>1077</b><span data-i18n="emg.1077">Disaster helpline (Uttarakhand)</span></div>
+      <div class="contact"><b>108</b><span data-i18n="emg.108">Ambulance</span></div>
+    </div>
+  </div>
+
+  <form id="reportForm" class="card" novalidate>
+    <div class="field">
+      <label for="fCat" data-i18n="rep.cat">Issue category</label>
+      <select id="fCat">
+        <option value="water" data-i18n="cat.water">Water source — naula, dhara, spring, drain</option>
+        <option value="road" data-i18n="cat.road">Road / culvert / infrastructure damage</option>
+        <option value="border" data-i18n="cat.border">Border village — service or scheme access</option>
+        <option value="waste" data-i18n="cat.waste">Waste / pirul collection point</option>
+        <option value="scheme" data-i18n="cat.scheme">Scheme or service information request</option>
+        <option value="other" data-i18n="cat.other">Other (general)</option>
+      </select>
+    </div>
+    <div class="form2col">
+      <div class="field">
+        <label for="fVillage" data-i18n="rep.village">Gram Panchayat / village</label>
+        <select id="fVillage">
+          <option value="Pakh (Chamoli)">Pakh, Chamoli (demo)</option>
+          <option value="Munsyari (Pithoragarh)">Munsyari, Pithoragarh (demo)</option>
+          <option value="Bhatwari (Uttarkashi)">Bhatwari, Uttarkashi (demo)</option>
+          <option value="other" data-i18n="rep.village.other">Other pilot village</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="rep.urgency">Urgency</label>
+        <div class="radio-row" id="fUrgency" role="radiogroup">
+          <label><input type="radio" name="urg" value="normal" checked><span data-i18n="urg.normal">Normal</span></label>
+          <label><input type="radio" name="urg" value="urgent"><span data-i18n="urg.urgent">Urgent</span></label>
+          <label><input type="radio" name="urg" value="emergency"><span data-i18n="urg.emergency">Life-safety</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fTitle" data-i18n="rep.titleL">Short title</label>
+      <input type="text" id="fTitle" data-i18n-ph="rep.title.ph" placeholder="e.g. Naula in Ward 2 has dried up">
+    </div>
+    <div class="field">
+      <label for="fDesc"><span data-i18n="rep.desc">What is happening?</span> <span class="hint" data-i18n="rep.desc.h">(facts only — location, since when, who is affected)</span></label>
+      <textarea id="fDesc" data-i18n-ph="rep.desc.ph" placeholder="Describe the issue with location details…"></textarea>
+    </div>
+    <div class="form2col">
+      <div class="field"><label for="fName"><span data-i18n="rep.name">Your name</span> <span class="hint" data-i18n="rep.name.h">(optional)</span></label><input type="text" id="fName"></div>
+      <div class="field"><label for="fPhone"><span data-i18n="rep.phone">Phone</span> <span class="hint" data-i18n="rep.phone.h">(optional — for updates)</span></label><input type="tel" id="fPhone"></div>
+    </div>
+    <div class="route-box" id="routePreview"></div>
+    <p style="font-size:.74rem;color:var(--muted);margin-bottom:12px;" data-i18n="rep.consent">This prototype stores nothing and sends nothing. In the live pilot, personal data would be collected only for case follow-up under the approved data-privacy review.</p>
+    <button type="submit" class="btn primary" data-i18n="rep.submit">Submit report → get tracking ID</button>
+  </form>
+  <div id="reportSuccess" style="display:none;margin-top:14px;"></div>
+</section>
+
+<!-- ================= TRACK ================= -->
+<section class="tab-panel" id="panel-track" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="trk.title">Track your case</span></h2>
+  <p class="lead" data-i18n="trk.lead">Every accepted case shows its named owner, its milestone trail and its escalation route. Tap any case to see details.</p>
+  <div class="filters" id="trkFilters">
+    <button class="chip slate" data-filter="all" aria-pressed="true" data-i18n="f.all">All</button>
+    <button class="chip slate" data-filter="water" aria-pressed="false" data-i18n="f.water">Water</button>
+    <button class="chip slate" data-filter="road" aria-pressed="false" data-i18n="f.road">Road</button>
+    <button class="chip slate" data-filter="border" aria-pressed="false" data-i18n="f.border">Border village</button>
+    <button class="chip slate" data-filter="waste" aria-pressed="false" data-i18n="f.waste">Waste / Pirul</button>
+    <button class="chip slate" data-filter="scheme" aria-pressed="false" data-i18n="f.scheme">Scheme info</button>
+  </div>
+  <div id="caseList"></div>
+</section>
+
+<!-- ================= ALERTS ================= -->
+<section class="tab-panel" id="panel-alerts" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="alr.title">Official alerts &amp; preparedness</span></h2>
+  <p class="lead" data-i18n="alr.lead">Authorized alerts are displayed exactly as issued — the issuing authority, timestamp, validity period and original classification are preserved and never edited by PARVAT.</p>
+  <div class="card soft" style="margin-bottom:14px;">
+    <p style="font-size:.82rem;" data-i18n="alr.disc"><b>Demo notice:</b> the cards below are simulated examples. In the live pilot they would come from permitted feeds — NDMA SACHET, IMD, USDMA — which remain the only official warning channels. PARVAT never generates, alters or reinterprets a warning.</p>
+  </div>
+  <div class="grid g2" id="alertCards"></div>
+
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="alr.prep">Paired local preparedness</span></h2>
+  <div class="card" style="margin-bottom:14px;">
+    <h3 style="font-family:var(--font-heading);color:var(--primary);margin-bottom:6px;" data-i18n="alr.contacts">Keep these numbers ready</h3>
+    <div class="contact-grid">
+      <div class="contact"><b>112</b><span data-i18n="emg.112">National emergency</span></div>
+      <div class="contact"><b>1077</b><span data-i18n="emg.1077">Disaster helpline (Uttarakhand)</span></div>
+      <div class="contact"><b>108</b><span data-i18n="emg.108">Ambulance</span></div>
+      <div class="contact"><b>1070</b><span data-i18n="emg.1070">NDMA helpline</span></div>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--ok);margin-bottom:6px;" data-i18n="alr.do">Before the monsoon — do</h3>
+      <ul class="checks">
+        <li class="good" data-i18n="do1">Clear drains and nallahs near your house with the ward member</li>
+        <li class="good" data-i18n="do2">Register your village's naulas and dharas with season notes</li>
+        <li class="good" data-i18n="do3">Keep a printed copy of the village contact sheet at home</li>
+        <li class="good" data-i18n="do4">Agree the assembly point and vulnerable-household list in the Gram Sabha</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--bad);margin-bottom:6px;" data-i18n="alr.dont">Never do this</h3>
+      <ul class="checks">
+        <li class="stop" data-i18n="dont1">Do not forward screenshots of "warnings" from unverified social media</li>
+        <li class="stop" data-i18n="dont2">Do not walk or drive through submerged culverts and slopes after rain</li>
+        <li class="stop" data-i18n="dont3">Do not wait for an app when networks fail — use the Panchayat siren/mandan system</li>
+        <li class="stop" data-i18n="dont4">Do not trust anyone who edits or reinterprets an official alert</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card dark" style="margin-top:14px;">
+    <h3 style="font-family:var(--font-heading);margin-bottom:6px;" data-i18n="alr.offline">Offline preparedness pack</h3>
+    <p style="font-size:.85rem;color:#C6D8DA;" data-i18n="alr.offline.p">Pre-cached guidance, village contact directory and accessible formats (Hindi and local languages, voice-friendly) are available at the Panchayat assistance point. An app cannot guarantee fresh information when networks fail — preparedness must include non-digital arrangements.</p>
+  </div>
+</section>
+
+<!-- ================= CONVERGENCE ================= -->
+<section class="tab-panel" id="panel-converge" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="cnv.title">Village convergence plan</span></h2>
+  <p class="lead" data-i18n="cnv.lead">PARVAT maps which existing schemes already cover a village priority — and where the real gaps are — so work is connected to funding that exists instead of proposing a new scheme for every need. Priorities are validated by the Gram Sabha.</p>
+
+  <div class="card" style="margin-bottom:14px;">
+    <h3 style="font-family:var(--font-heading);color:var(--primary);"><span data-i18n="cnv.v1h">Pakh Gram Panchayat, Chamoli</span> <span class="chip info" style="margin-left:6px;">demo</span></h3>
+    <div class="alert-meta">
+      <span class="meta" data-i18n="cnv.v1p1">87 households · 4 registered water sources</span>
+      <span class="meta" data-i18n="cnv.v1p2">Road: PMGSY link — fair</span>
+      <span class="meta" data-i18n="cnv.v1p3">Connectivity: 2G only in upper wards</span>
+    </div>
+    <div class="scroll-x"><table>
+      <thead><tr><th data-i18n="cnv.th1">Village priority</th><th data-i18n="cnv.th2">Existing programme</th><th data-i18n="cnv.th3">Department</th><th data-i18n="cnv.th4">Status</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="cnv.r1c1">Spring revival, Ward 2</td><td>Watershed development / spring rejuvenation</td><td>Watershed Management Directorate</td><td><span class="chip ok" data-i18n="st.c">Eligible — connected</span></td></tr>
+        <tr><td data-i18n="cnv.r1c2">Border road last-mile repair</td><td>VVP-I (Vibrant Villages)</td><td>MHA / District Nodal Officer</td><td><span class="chip ok" data-i18n="st.c">Eligible — connected</span></td></tr>
+        <tr><td data-i18n="cnv.r1c3">Household tap connections</td><td>Jal Jeevan Mission</td><td>Jal Nigam</td><td><span class="chip warn" data-i18n="st.p">Partial — verify eligibility</span></td></tr>
+        <tr><td data-i18n="cnv.r1c4">Market link for SHG produce</td><td>House of Himalayas branding</td><td>State livelihood mission</td><td><span class="chip bad" data-i18n="st.g">Gap — needs linkage</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--primary);"><span data-i18n="cnv.v2h">Munsyari block village, Pithoragarh</span> <span class="chip info" style="margin-left:6px;">demo</span></h3>
+      <div class="alert-meta">
+        <span class="meta" data-i18n="cnv.v2p1">132 households · 7 water sources, 2 declining</span>
+        <span class="meta" data-i18n="cnv.v2p2">Connectivity: mobile blackspot in winter</span>
+      </div>
+      <ul class="checks" style="margin-top:8px;">
+        <li class="good" data-i18n="cnv.v2i1">VVP-I activity pipeline active (service camps completed)</li>
+        <li class="warn" data-i18n="cnv.v2i2">Pirul collection — gated: buyer verification pending</li>
+        <li class="stop" data-i18n="cnv.v2i3">Health sub-centre days irregular — flagged to district review</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--primary);"><span data-i18n="cnv.v3h">Bhatwari block village, Uttarkashi</span> <span class="chip info" style="margin-left:6px;">demo</span></h3>
+      <div class="alert-meta">
+        <span class="meta" data-i18n="cnv.v3p1">64 households · 3 water sources</span>
+        <span class="meta" data-i18n="cnv.v3p2">Road: culvert damage near school (case PS-2026-0138)</span>
+      </div>
+      <ul class="checks" style="margin-top:8px;">
+        <li class="good" data-i18n="cnv.v3i1">Culvert repair routed to PMGSY — decision milestone in progress</li>
+        <li class="good" data-i18n="cnv.v3i2">MGNREGA identified for drainage works</li>
+        <li class="warn" data-i18n="cnv.v3i3">Preparedness drill scheduled with USDMA material</li>
+      </ul>
+    </div>
+  </div>
+  <p style="font-size:.74rem;color:var(--muted);margin-top:12px;" data-i18n="cnv.note">Eligibility always follows current scheme guidelines and departmental approval — nothing on this screen implies automatic entitlement. Sensitive household or security-related information is never published.</p>
+</section>
+
+<!-- ================= CIRCULAR ================= -->
+<section class="tab-panel" id="panel-circular" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="cir.title">Circular economy — buyer first</span></h2>
+  <p class="lead" data-i18n="cir.lead">No waste stream is promoted at scale until a downstream processor or buyer, a quality specification and a viable transport cost model are demonstrated. In mountain geography, transport costs can exceed the material's sale value — so the numbers come first.</p>
+  <div class="card soft" style="margin-bottom:14px;">
+    <p style="font-size:.84rem;color:#7A3A12;"><b data-i18n="cir.gate">PHASE GATE 3 — LOCKED:</b> <span data-i18n="cir.gate.p">scaled collection stays locked until the buyer is verified in writing, the unit economics pass, and worker payment and safety terms are approved. The figures below are illustrative demo values for the pilot assessment.</span></p>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--primary);display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span data-i18n="cir.pirul.h">Pirul (pine needles)</span> <span class="chip bad"><span class="dot"></span><span data-i18n="cir.pirul.st">Buyer unverified — gated</span></span></h3>
+      <p style="font-size:.82rem;color:var(--muted);margin:6px 0 10px;" data-i18n="cir.pirul.p">Potential buyer: biochar / briquette unit (demo) — written expression of interest under verification. Seasonal supply assessment: May–June window, collection radius 22 km.</p>
+      <div class="scroll-x"><table>
+        <thead><tr><th data-i18n="cir.th1">Unit economics (per kg, illustrative)</th><th data-i18n="cir.th2">₹</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="cir.e1">Collection labour (weighed at point)</td><td class="num">4.50</td></tr>
+          <tr><td data-i18n="cir.e2">Sorting, storage, moisture loss</td><td class="num">1.20</td></tr>
+          <tr><td data-i18n="cir.e3">Transport — 22 km consolidation route</td><td class="num">3.80</td></tr>
+          <tr><td data-i18n="cir.e4">Processing charge at buyer</td><td class="num">2.00</td></tr>
+          <tr><td data-i18n="cir.e5">Administration</td><td class="num">0.50</td></tr>
+          <tr><td><b data-i18n="cir.e6">Full cost</b></td><td class="num"><b>12.00</b></td></tr>
+          <tr><td data-i18n="cir.e7">Buyer contracted price</td><td class="num">9.50</td></tr>
+          <tr><td data-i18n="cir.e8">Avoided-disposal credit (Forest Dept)</td><td class="num">1.50</td></tr>
+          <tr><td><b data-i18n="cir.e9">Net margin</b></td><td class="num" style="color:var(--bad);"><b>−1.00</b></td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:.78rem;color:var(--bad);margin-top:8px;font-weight:700;" data-i18n="cir.pirul.verdict">Verdict: NOT viable at this radius — needs route consolidation or an explicit public-good subsidy decision before any pilot collection.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--primary);display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span data-i18n="cir.plas.h">Plastic (MLP)</span> <span class="chip warn"><span class="dot"></span><span data-i18n="cir.plas.st">Assessment</span></span></h3>
+      <p style="font-size:.82rem;color:var(--muted);margin:6px 0;" data-i18n="cir.plas.p">Route: authorized collection and processing through an EPR-registered recycler (demo). A QR record alone does not create an EPR certificate — transactions run only through authorized entities under applicable rules.</p>
+      <ul class="checks">
+        <li class="warn" data-i18n="cir.plas1">Recycler capacity and price formula — being verified</li>
+        <li class="warn" data-i18n="cir.plas2">Transport consolidation with dry-waste shed — cost check pending</li>
+        <li class="good" data-i18n="cir.plas3">Rejection and contamination rules drafted with processor</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card dark" style="margin-top:14px;">
+    <h3 style="font-family:var(--font-heading);margin-bottom:8px;" data-i18n="cir.workers">Worker protection — agreed before operations</h3>
+    <div class="grid g2" style="gap:8px;">
+      <ul class="checks" style="color:#EAF2EF;">
+        <li style="color:#EAF2EF;" data-i18n="cir.w1">Payment per verified weighbridge weight, same-week settlement</li>
+        <li style="color:#EAF2EF;" data-i18n="cir.w2">Gloves, masks and safe-handling training provided</li>
+      </ul>
+      <ul class="checks" style="color:#EAF2EF;">
+        <li style="color:#EAF2EF;" data-i18n="cir.w3">Quality-rejection reason recorded, never silent deductions</li>
+        <li style="color:#EAF2EF;" data-i18n="cir.w4">Grievance route to district nodal officer; separate ledgers for costs, sales and incentives</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<section class="tab-panel" id="panel-dash" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="dsh.title">Public accountability dashboard</span></h2>
+  <p class="lead" data-i18n="dsh.lead">PARVAT is judged on service delivery — not app downloads or QR scans. This screen publishes aggregated performance only; no personal data and no security-sensitive locations.</p>
+  <div class="grid g3" style="margin-bottom:14px;">
+    <div class="stat"><div class="t" data-i18n="dsh.t1">Cases (pilot)</div><div class="v" id="dTotal">0</div><div class="l" data-i18n="dsh.l1">accepted and routed to a named office</div></div>
+    <div class="stat"><div class="t" data-i18n="dsh.t2">Named ownership</div><div class="v" id="dOwner">100%</div><div class="l" data-i18n="dsh.l2">of accepted cases have a responsible role, not a generic inbox</div></div>
+    <div class="stat"><div class="t" data-i18n="dsh.t3">Median ack. time</div><div class="v" id="dAck">1.2 d</div><div class="l" data-i18n="dsh.l3">submitted → acknowledgement (demo baseline)</div></div>
+    <div class="stat"><div class="t" data-i18n="dsh.t4">Water sources</div><div class="v">42</div><div class="l" data-i18n="dsh.l4">registered · 31 with repeat seasonal observation</div></div>
+    <div class="stat"><div class="t" data-i18n="dsh.t5">Escalated now</div><div class="v" id="dEsc">0</div><div class="l" data-i18n="dsh.l5">overdue cases visible to the supervisory chain</div></div>
+    <div class="stat"><div class="t" data-i18n="dsh.t6">Material recovered</div><div class="v">0 t</div><div class="l" data-i18n="dsh.l6">verified by buyer weighbridge — collection gated (Gate 3), so the honest number is zero</div></div>
+  </div>
+  <div class="card">
+    <h3 style="font-family:var(--font-heading);color:var(--primary);margin-bottom:4px;" data-i18n="dsh.bh">Cases by milestone stage</h3>
+    <div class="bars" id="dBars"></div>
+    <p style="font-size:.72rem;color:var(--muted);margin-top:10px;" data-i18n="dsh.note">A closed case without proportionate evidence counts as unresolved in the pilot's own audit — superficial closure is not rewarded.</p>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="tab-panel" id="panel-about" role="tabpanel">
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="abt.title">What PARVAT is — and what it is not</span></h2>
+  <p class="lead" data-i18n="abt.lead">A government-authorized convergence and accountability layer proposed for Uttarakhand — institutional innovation, not an AI claim.</p>
+  <div class="duo" style="margin-bottom:16px;">
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--ok);margin-bottom:6px;" data-i18n="abt.ish">PARVAT is</h3>
+      <ul class="is">
+        <li data-i18n="abt.i1">A policy-convergence and implementation framework</li>
+        <li data-i18n="abt.i2">An assisted-access layer routing issues into existing systems</li>
+        <li data-i18n="abt.i3">A mechanism for ownership, tracking, escalation and verified outcomes</li>
+        <li data-i18n="abt.i4">A way to use authorized information from existing agencies</li>
+        <li data-i18n="abt.i5">A phased pilot whose expansion depends on evidence</li>
+        <li data-i18n="abt.i6">A civilian border-development and resilience proposal</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-heading);color:var(--bad);margin-bottom:6px;" data-i18n="abt.noth">PARVAT is not</h3>
+      <ul class="not">
+        <li data-i18n="abt.n1">A replacement for NDMA, USDMA or line departments</li>
+        <li data-i18n="abt.n2">A parallel grievance portal duplicating department workflows</li>
+        <li data-i18n="abt.n3">A promise of fixed deadlines for every report</li>
+        <li data-i18n="abt.n4">A new AI model or independent warning system</li>
+        <li data-i18n="abt.n5">A guarantee of statewide delivery from day one</li>
+        <li data-i18n="abt.n6">Military, intelligence or surveillance infrastructure</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="section-title"><span class="bar"></span><span data-i18n="abt.road">24-month pilot roadmap</span></h2>
+  <div class="grid g3" style="margin-bottom:16px;">
+    <div class="phase"><span class="mo" data-i18n="ph.m1">MONTHS 1–3 · GATE 1</span><b data-i18n="ph.t1">Prepare &amp; authorize</b><p data-i18n="ph.p1">Select pilot cluster, map schemes, set nodal roles, complete data-privacy review, establish baseline. No launch without authorization.</p></div>
+    <div class="phase"><span class="mo" data-i18n="ph.m2">MONTHS 4–9 · GATE 2</span><b data-i18n="ph.t2">Activate core services</b><p data-i18n="ph.p2">Official-information links, reporting and routing for selected issue types, Panchayat assistance. No expansion until workflows resolve.</p></div>
+    <div class="phase"><span class="mo" data-i18n="ph.m3">MONTHS 10–15 · GATE 3</span><b data-i18n="ph.t3">Environment &amp; livelihood modules</b><p data-i18n="ph.p3">Water-source monitoring, buyer-first material assessment. No collection without a verified buyer and passing economics.</p></div>
+    <div class="phase"><span class="mo" data-i18n="ph.m4">MONTHS 16–21</span><b data-i18n="ph.t4">Border-community convergence</b><p data-i18n="ph.p4">Deepen eligible border-village service links and approved enterprise connections.</p></div>
+    <div class="phase"><span class="mo" data-i18n="ph.m5">MONTHS 22–24 · GATE 4</span><b data-i18n="ph.t5">Evaluate &amp; decide</b><p data-i18n="ph.p5">Independent audit, honest options: stop, redesign, or expand gradually on evidence.</p></div>
+    <div class="card dark">
+      <h3 style="font-family:var(--font-heading);margin-bottom:6px;" data-i18n="abt.aih">Technology position</h3>
+      <p style="font-size:.82rem;color:#C6D8DA;" data-i18n="abt.aip">Deterministic workflows and authorized systems first. AI later, if at all — limited to low-risk language or categorization support with human review; never warnings, evacuation routes or eligibility decisions.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<!-- ================= CASE DIALOG ================= -->
+<div class="overlay" id="caseOverlay" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="dlgTitle">Case</h3>
+      <button class="close-x" id="dlgClose" aria-label="Close">✕</button>
+    </div>
+    <div id="dlgBody"></div>
+    <div class="proto-note">
+      <span class="chip saffron"><span class="dot"></span>PROTOTYPE CONTROL</span>
+      <button class="btn ghost small" id="dlgAdvance" data-i18n="dlg.advance">Advance next milestone (demo)</button>
+      <button class="btn ghost small" id="dlgEscalate" data-i18n="dlg.escalate">Trigger escalation (demo)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="wrap">
+    <b>PARVAT SURAKSHA</b>
+    <span data-i18n="ft.l1">Application prototype v0.1 — built for the VBYLD pitch demonstration. Single-file static app; no live government integration, no real data. Simulated demo content only.</span>
+    <span data-i18n="ft.l2">Do not build another system beside the government system — make existing systems work together for the mountain citizen.</span>
+  </div>
+</footer>
+<script>
+"use strict";
+// ============ i18n ============
+const DICT = {
+en: {
+  "brand.kicker":"Integrated Himalayan Resilience & Development Framework — Prototype",
+  "ui.assist":"Assist",
+  "ui.demo":"PROTOTYPE DEMO — all data is simulated. Not connected to any live government system; real alerts come only from official channels.",
+  "nav.home":"Home","nav.report":"Report","nav.track":"Track","nav.alerts":"Alerts","nav.conv":"Convergence","nav.circ":"Circular Economy","nav.dash":"Dashboard","nav.about":"About",
+  "asst.h":"Assisted access is on",
+  "asst.p":"Larger text mode for shared use. A resident without a smartphone can visit the Gram Panchayat assistance point, where a trained volunteer files and tracks reports on their behalf. Printed preparedness booklets and contact cards are kept at the desk.",
+  "home.topalert":"CURRENT OFFICIAL ALERT",
+  "home.how":"How PARVAT works",
+  "home.hello":"Namaste, mountain citizen",
+  "home.sub":"One entry point for authorized alerts, issue reporting, scheme information and verified follow-through in the pilot Gram Panchayats.",
+  "qa.report":"Report an issue","qa.report.s":"Spring, road, service gap or waste point",
+  "qa.track":"Track a case","qa.track.s":"Owner, milestones and escalation",
+  "qa.schemes":"Scheme convergence","qa.schemes.s":"What already funds your village",
+  "qa.alerts":"Alerts & preparedness","qa.alerts.s":"Official warnings, shown as issued",
+  "how.n1":"STEP 1","how.t1":"Report or ask — one entry point","how.p1":"A simple form, a Panchayat assistance desk, or a trained volunteer. No need to know which department handles what.",
+  "how.n2":"STEP 2","how.t2":"Routed to a named owner","how.p2":"An approved routing matrix sends each accepted case to the responsible office and a named role — not a generic inbox.",
+  "how.n3":"STEP 3","how.t3":"Tracked through milestones","how.p3":"Acknowledgement → verification → decision → funding identified → work in progress → completion with evidence.",
+  "how.n4":"STEP 4","how.t4":"Escalated and verified","how.p4":"Overdue cases move up an approved chain; closures need proportionate evidence and are aggregated publicly.",
+  "rep.title":"Report an issue or ask for a service",
+  "rep.lead":"You do not need to know which department is responsible — describe the issue and the approved routing matrix will send it to the right office. Every accepted case gets a tracking reference, a named owner and visible milestones.",
+  "rep.emg.h":"⚠ Life-safety emergency?",
+  "rep.emg.p":"Do not use this form. Call the emergency numbers or follow the official SACHET alert instructions immediately. Existing emergency protocols always take priority over any platform workflow.",
+  "emg.112":"National emergency","emg.1077":"Disaster helpline (Uttarakhand)","emg.108":"Ambulance","emg.1070":"NDMA helpline",
+  "rep.cat":"Issue category",
+  "cat.water":"Water source — naula, dhara, spring, drain","cat.road":"Road / culvert / infrastructure damage","cat.border":"Border village — service or scheme access","cat.waste":"Waste / pirul collection point","cat.scheme":"Scheme or service information request","cat.other":"Other (general)",
+  "rep.village":"Gram Panchayat / village","rep.village.other":"Other pilot village",
+  "rep.urgency":"Urgency","urg.normal":"Normal","urg.urgent":"Urgent","urg.emergency":"Life-safety",
+  "rep.titleL":"Short title","rep.title.ph":"e.g. Naula in Ward 2 has dried up",
+  "rep.desc":"What is happening?","rep.desc.h":"(facts only — location, since when, who is affected)","rep.desc.ph":"Describe the issue with location details…",
+  "rep.name":"Your name","rep.name.h":"(optional)","rep.phone":"Phone","rep.phone.h":"(optional — for updates)",
+  "rep.consent":"This prototype stores nothing and sends nothing. In the live pilot, personal data would be collected only for case follow-up under the approved data-privacy review.",
+  "rep.submit":"Submit report → get tracking ID",
+  "trk.title":"Track your case",
+  "trk.lead":"Every accepted case shows its named owner, its milestone trail and its escalation route. Tap any case to see details.",
+  "trk.empty":"No cases in this category yet.",
+  "f.all":"All","f.water":"Water","f.road":"Road","f.border":"Border village","f.waste":"Waste / Pirul","f.scheme":"Scheme info",
+  "alr.title":"Official alerts & preparedness",
+  "alr.lead":"Authorized alerts are displayed exactly as issued — the issuing authority, timestamp, validity period and original classification are preserved and never edited by PARVAT.",
+  "alr.disc":"<b>Demo notice:</b> the cards below are simulated examples. In the live pilot they would come from permitted feeds — NDMA SACHET, IMD, USDMA — which remain the only official warning channels. PARVAT never generates, alters or reinterprets a warning.",
+  "alr.prep":"Paired local preparedness","alr.contacts":"Keep these numbers ready",
+  "alr.do":"Before the monsoon — do",
+  "do1":"Clear drains and nallahs near your house with the ward member","do2":"Register your village's naulas and dharas with season notes","do3":"Keep a printed copy of the village contact sheet at home","do4":"Agree the assembly point and vulnerable-household list in the Gram Sabha",
+  "alr.dont":"Never do this",
+  "dont1":"Do not forward screenshots of \u201cwarnings\u201d from unverified social media","dont2":"Do not walk or drive through submerged culverts and slopes after rain","dont3":"Do not wait for an app when networks fail — use the Panchayat siren/mandan system","dont4":"Do not trust anyone who edits or reinterprets an official alert",
+  "alr.offline":"Offline preparedness pack",
+  "alr.offline.p":"Pre-cached guidance, village contact directory and accessible formats (Hindi and local languages, voice-friendly) are available at the Panchayat assistance point. An app cannot guarantee fresh information when networks fail — preparedness must include non-digital arrangements.",
+  "alr.issued":"Issued by","alr.valid":"Valid","alr.pairH":"Paired local guidance (verified, pre-approved)",
+  "cnv.title":"Village convergence plan",
+  "cnv.lead":"PARVAT maps which existing schemes already cover a village priority — and where the real gaps are — so work is connected to funding that exists instead of proposing a new scheme for every need. Priorities are validated by the Gram Sabha.",
+  "cnv.v1h":"Pakh Gram Panchayat, Chamoli",
+  "cnv.v1p1":"87 households · 4 registered water sources","cnv.v1p2":"Road: PMGSY link — fair","cnv.v1p3":"Connectivity: 2G only in upper wards",
+  "cnv.th1":"Village priority","cnv.th2":"Existing programme","cnv.th3":"Department","cnv.th4":"Status",
+  "cnv.r1c1":"Spring revival, Ward 2","cnv.r1c2":"Border road last-mile repair","cnv.r1c3":"Household tap connections","cnv.r1c4":"Market link for SHG produce",
+  "st.c":"Eligible — connected","st.p":"Partial — verify eligibility","st.g":"Gap — needs linkage",
+  "cnv.v2h":"Munsyari block village, Pithoragarh",
+  "cnv.v2p1":"132 households · 7 water sources, 2 declining","cnv.v2p2":"Connectivity: mobile blackspot in winter",
+  "cnv.v2i1":"VVP-I activity pipeline active (service camps completed)","cnv.v2i2":"Pirul collection — gated: buyer verification pending","cnv.v2i3":"Health sub-centre days irregular — flagged to district review",
+  "cnv.v3h":"Bhatwari block village, Uttarkashi",
+  "cnv.v3p1":"64 households · 3 water sources","cnv.v3p2":"Road: culvert damage near school (case PS-2026-0138)",
+  "cnv.v3i1":"Culvert repair routed to PMGSY — decision milestone in progress","cnv.v3i2":"MGNREGA identified for drainage works","cnv.v3i3":"Preparedness drill scheduled with USDMA material",
+  "cnv.note":"Eligibility always follows current scheme guidelines and departmental approval — nothing on this screen implies automatic entitlement. Sensitive household or security-related information is never published.",
+  "cir.title":"Circular economy — buyer first",
+  "cir.lead":"No waste stream is promoted at scale until a downstream processor or buyer, a quality specification and a viable transport cost model are demonstrated. In mountain geography, transport costs can exceed the material's sale value — so the numbers come first.",
+  "cir.gate":"PHASE GATE 3 — LOCKED:",
+  "cir.gate.p":" scaled collection stays locked until the buyer is verified in writing, the unit economics pass, and worker payment and safety terms are approved. The figures below are illustrative demo values for the pilot assessment.",
+  "cir.pirul.h":"Pirul (pine needles)","cir.pirul.st":"Buyer unverified — gated",
+  "cir.pirul.p":"Potential buyer: biochar / briquette unit (demo) — written expression of interest under verification. Seasonal supply assessment: May–June window, collection radius 22 km.",
+  "cir.th1":"Unit economics (per kg, illustrative)","cir.th2":"₹",
+  "cir.e1":"Collection labour (weighed at point)","cir.e2":"Sorting, storage, moisture loss","cir.e3":"Transport — 22 km consolidation route","cir.e4":"Processing charge at buyer","cir.e5":"Administration","cir.e6":"Full cost","cir.e7":"Buyer contracted price","cir.e8":"Avoided-disposal credit (Forest Dept)","cir.e9":"Net margin",
+  "cir.pirul.verdict":"Verdict: NOT viable at this radius — needs route consolidation or an explicit public-good subsidy decision before any pilot collection.",
+  "cir.plas.h":"Plastic (MLP)","cir.plas.st":"Assessment",
+  "cir.plas.p":"Route: authorized collection and processing through an EPR-registered recycler (demo). A QR record alone does not create an EPR certificate — transactions run only through authorized entities under applicable rules.",
+  "cir.plas1":"Recycler capacity and price formula — being verified","cir.plas2":"Transport consolidation with dry-waste shed — cost check pending","cir.plas3":"Rejection and contamination rules drafted with processor",
+  "cir.workers":"Worker protection — agreed before operations",
+  "cir.w1":"Payment per verified weighbridge weight, same-week settlement","cir.w2":"Gloves, masks and safe-handling training provided","cir.w3":"Quality-rejection reason recorded, never silent deductions","cir.w4":"Grievance route to district nodal officer; separate ledgers for costs, sales and incentives",
+  "dsh.title":"Public accountability dashboard",
+  "dsh.lead":"PARVAT is judged on service delivery — not app downloads or QR scans. This screen publishes aggregated performance only; no personal data and no security-sensitive locations.",
+  "dsh.t1":"Cases (pilot)","dsh.l1":"accepted and routed to a named office",
+  "dsh.t2":"Named ownership","dsh.l2":"of accepted cases have a responsible role, not a generic inbox",
+  "dsh.t3":"Median ack. time","dsh.l3":"submitted → acknowledgement (demo baseline)",
+  "dsh.t4":"Water sources","dsh.l4":"registered · 31 with repeat seasonal observation",
+  "dsh.t5":"Escalated now","dsh.l5":"overdue cases visible to the supervisory chain",
+  "dsh.t6":"Material recovered","dsh.l6":"verified by buyer weighbridge — collection gated (Gate 3), so the honest number is zero",
+  "dsh.bh":"Cases by milestone stage",
+  "dsh.note":"A closed case without proportionate evidence counts as unresolved in the pilot's own audit — superficial closure is not rewarded.",
+  "abt.title":"What PARVAT is — and what it is not",
+  "abt.lead":"A government-authorized convergence and accountability layer proposed for Uttarakhand — institutional innovation, not an AI claim.",
+  "abt.ish":"PARVAT is",
+  "abt.i1":"A policy-convergence and implementation framework","abt.i2":"An assisted-access layer routing issues into existing systems","abt.i3":"A mechanism for ownership, tracking, escalation and verified outcomes","abt.i4":"A way to use authorized information from existing agencies","abt.i5":"A phased pilot whose expansion depends on evidence","abt.i6":"A civilian border-development and resilience proposal",
+  "abt.noth":"PARVAT is not",
+  "abt.n1":"A replacement for NDMA, USDMA or line departments","abt.n2":"A parallel grievance portal duplicating department workflows","abt.n3":"A promise of fixed deadlines for every report","abt.n4":"A new AI model or independent warning system","abt.n5":"A guarantee of statewide delivery from day one","abt.n6":"Military, intelligence or surveillance infrastructure",
+  "abt.road":"24-month pilot roadmap",
+  "ph.m1":"MONTHS 1–3 · GATE 1","ph.t1":"Prepare & authorize","ph.p1":"Select pilot cluster, map schemes, set nodal roles, complete data-privacy review, establish baseline. No launch without authorization.",
+  "ph.m2":"MONTHS 4–9 · GATE 2","ph.t2":"Activate core services","ph.p2":"Official-information links, reporting and routing for selected issue types, Panchayat assistance. No expansion until workflows resolve.",
+  "ph.m3":"MONTHS 10–15 · GATE 3","ph.t3":"Environment & livelihood modules","ph.p3":"Water-source monitoring, buyer-first material assessment. No collection without a verified buyer and passing economics.",
+  "ph.m4":"MONTHS 16–21","ph.t4":"Border-community convergence","ph.p4":"Deepen eligible border-village service links and approved enterprise connections.",
+  "ph.m5":"MONTHS 22–24 · GATE 4","ph.t5":"Evaluate & decide","ph.p5":"Independent audit, honest options: stop, redesign, or expand gradually on evidence.",
+  "abt.aih":"Technology position",
+  "abt.aip":"Deterministic workflows and authorized systems first. AI later, if at all — limited to low-risk language or categorization support with human review; never warnings, evacuation routes or eligibility decisions.",
+  "dlg.advance":"Advance next milestone (demo)","dlg.escalate":"Trigger escalation (demo)",
+  "dlg.dept":"Responsible office","dlg.owner":"Named owner","dlg.filed":"Filed","dlg.milestones":"Milestone trail",
+  "dlg.chainT":"Escalation route if overdue","dlg.chain":"Block coordination → District Nodal Officer → District Magistrate / State steering group",
+  "dlg.evidence":"Completion evidence","dlg.status":"Status","dlg.esc":"Escalated",
+  "st.esc":"Escalated",
+  "ms0":"Submitted","ms1":"Acknowledged","ms2":"Verified","ms3":"Decision","ms4":"Funding identified","ms5":"Work in progress","ms6":"Completed — evidence verified",
+  "evid.1":"Masonry repair of the naula verified on site by the Junior Engineer; photo log signed by the Gram Panchayat; maintenance note added to the water-source register.",
+  "evid.2":"Drainage cleared under a MGNREGA work order; completion photo set verified by the BDO; water-flow check carried out after the first rain.",
+  "ct.141":"Naula in Ward 2 has dried up","ct.138":"Culvert damaged near primary school","ct.135":"Mobile connectivity blackspot in winter","ct.129":"Request: dry-waste collection point, Ward 1","ct.122":"Spring discharge declining at Dhara-3","ct.117":"Blocked drainage flooding cultivated land",
+  "alr.a1t":"Heavy to very heavy rainfall warning — Chamoli & Rudraprayag","alr.a1p":"Avoid steep slopes, nallahs and culverts; move livestock to shelter; keep torch, radio and charged phone ready. Village assembly point: Primary School compound.",
+  "alr.a2t":"Cold-wave / frost advisory — high-altitude Uttarkashi","alr.a2p":"Protect water pipes from freezing; check on elderly and single-person households; store dry fodder for cattle.",
+  "alr.a3t":"Cell-broadcast test message (scheduled drill)","alr.a3p":"No action required. This drill tests the alert path to every handset in the pilot villages; report any village that did not receive it at the Panchayat desk.",
+  "rt.h":"Where this report will go",
+  "rt.water.dept":"Watershed Management Directorate / Jal Nigam","rt.water.off":"District Watershed Officer","rt.water.act":"Field verification of the source, then register update and eligible-work linkage",
+  "rt.road.dept":"PMGSY / Public Works Department","rt.road.off":"Executive Engineer (Roads)","rt.road.act":"Site inspection and scheme-eligibility check",
+  "rt.border.dept":"Vibrant Villages Programme — district unit","rt.border.off":"District Nodal Officer (VVP)","rt.border.act":"Convergence review against the Gram Sabha priority list",
+  "rt.waste.dept":"Nagar Palika + Forest Department (pirul)","rt.waste.off":"Waste Cell In-charge","rt.waste.act":"Buyer-first gate check before any collection planning",
+  "rt.scheme.dept":"District help desk / CSC network","rt.scheme.off":"Pilot Service Desk Officer","rt.scheme.act":"Verified information or assisted referral — no eligibility promises",
+  "rt.other.dept":"District Nodal Officer (PARVAT pilot)","rt.other.off":"District Nodal Officer","rt.other.act":"Triage within three working days",
+  "rs.h":"Report submitted — demo","rs.p":"In the live pilot this report would now be queued for acknowledgement by the office below, with the target of acknowledgement within 48 hours. Nothing was actually sent — this is a prototype.",
+  "rs.view":"View case tracking",
+  "t.submitted":"Report filed (demo). Tracking ID assigned — nothing was sent anywhere.",
+  "t.advanced":"Milestone advanced (demo)",
+  "t.escalated":"Escalation recorded — visible to the supervisory chain (demo)",
+  "t.emergency":"Life-safety emergency — call 112 / 1077 / 108 now. Do not wait for any app.",
+  "t.done":"Case already completed and evidence-verified.",
+  "t.needTitle":"Please add a short title first.",
+  "ft.l1":"Application prototype v0.1 — built for the VBYLD pitch demonstration. Single-file static app; no live government integration, no real data. Simulated demo content only.",
+  "ft.l2":"Do not build another system beside the government system — make existing systems work together for the mountain citizen."
+},
+hi: {
+  "brand.kicker":"एकीकृत हिमालयन लचीलापन एवं विकास ढाँचा — प्रोटोटाइप",
+  "ui.assist":"सहायता",
+  "ui.demo":"प्रोटोटाइप डेमो — सभी आँकड़े काल्पनिक हैं। किसी सरकारी तंत्र से जुड़ा नहीं है; वास्तविक चेतावनी केवल आधिकारिक चैनलों से आती हैं।",
+  "nav.home":"होम","nav.report":"शिकायत दर्ज करें","nav.track":"ट्रैकिंग","nav.alerts":"चेतावनी","nav.conv":"योजना संगम","nav.circ":"संसाधन चक्र","nav.dash":"डैशबोर्ड","nav.about":"परिचय",
+  "asst.h":"सहायता मोड चालू है",
+  "asst.p":"साझा उपयोग के लिए बड़ा टेक्स्ट। जिनके पास स्मार्टफोन नहीं है, वे ग्राम पंचायत सहायता केंद्र पर आएँ — प्रशिक्षित स्वयंसेवक उनकी शिकायत दर्ज और ट्रैक करेगा। तैयारी पुस्तिका और संपर्क सूची की छपी प्रतियाँ डेस्क पर उपलब्ध हैं।",
+  "home.topalert":"वर्तमान आधिकारिक चेतावनी",
+  "home.how":"PARVAT कैसे काम करता है",
+  "home.hello":"नमस्ते, पर्वतीय नागरिक",
+  "home.sub":"पायलट ग्राम पंचायतों में अधिकृत चेतावनी, शिकायत दर्ज करना, योजना जानकारी और सत्यापित निष्पादन के लिए एक ही प्रवेश द्वार।",
+  "qa.report":"शिकायत दर्ज करें","qa.report.s":"जल स्रोत, सड़क, सेवा या कचरा संबंधी समस्या",
+  "qa.track":"केस ट्रैक करें","qa.track.s":"जिम्मेदार, पड़ाव और एस्केलेशन",
+  "qa.schemes":"योजना संगम","qa.schemes.s":"आपके गाँव के लिए मौजूद वित्त",
+  "qa.alerts":"चेतावनी व तैयारी","qa.alerts.s":"आधिकारिक चेतावनी, जैसी जारी हुई वैसी ही",
+  "how.n1":"चरण 1","how.t1":"बताएँ या पूछें — एक ही प्रवेश द्वार","how.p1":"सरल फॉर्म, पंचायत सहायता डेस्क, या प्रशिक्षित स्वयंसेवक। यह जानने की ज़रूरत नहीं कि कौन-सा विभाग क्या संभालता है।",
+  "how.n2":"चरण 2","how.t2":"नाम वाले जिम्मेदार तक पहुँच","how.p2":"स्वीकृत रूटिंग तंत्र हर स्वीकृत केस को जिम्मेदार कार्यालय और नाम वाली भूमिका तक भेजता है — किसी सामान्य इनबॉक्स में नहीं।",
+  "how.n3":"चरण 3","how.t3":"पड़ावों तक ट्रैकिंग","how.p3":"पावती → सत्यापन → निर्णय → धन चिह्नित → कार्य जारी → साक्ष्य सहित पूर्णता।",
+  "how.n4":"चरण 4","how.t4":"एस्केलेशन व सत्यापन","how.p4":"विलंबित केस स्वीकृत श्रृंखला में ऊपर जाते हैं; बंद करने के लिए उपयुक्त साक्ष्य ज़रूरी और सार्वजनिक समेकन।",
+  "rep.title":"शिकायत दर्ज करें या सेवा माँगें",
+  "rep.lead":"आपको यह जानने की ज़रूरत नहीं कि कौन-सा विभाग जिम्मेदार है — समस्या बताइए, स्वीकृत रूटिंग तंत्र इसे सही कार्यालय तक भेज देगा। हर स्वीकृत केस को ट्रैकिंग क्रमांक, नाम वाला जिम्मेदार और दिखने वाले पड़ाव मिलते हैं।",
+  "rep.emg.h":"⚠ जीवन-सुरक्षा की आपात स्थिति?",
+  "rep.emg.p":"यह फॉर्म इस्तेमाल न करें। तुरंत आपात नंबरों पर कॉल करें या आधिकारिक SACHET चेतावनी के निर्देश मानें। मौजूदा आपात प्रोटोकॉल हमेशा किसी भी प्लेटफॉर्म से पहले आते हैं।",
+  "emg.112":"राष्ट्रीय आपात","emg.1077":"आपदा हेल्पलाइन (उत्तराखंड)","emg.108":"एम्बुलेंस","emg.1070":"NDMA हेल्पलाइन",
+  "rep.cat":"शिकायत की श्रेणी",
+  "cat.water":"जल स्रोत — नौला, धारा, स्रोत, नाली","cat.road":"सड़क / पुलिया / बुनियादी ढाँचे की क्षति","cat.border":"सीमांत गाँव — सेवा या योजना पहुँच","cat.waste":"कचरा / पिरुल संग्रह बिंदु","cat.scheme":"योजना या सेवा की जानकारी","cat.other":"अन्य (सामान्य)",
+  "rep.village":"ग्राम पंचायत / गाँव","rep.village.other":"अन्य पायलट गाँव",
+  "rep.urgency":"तात्कालिकता","urg.normal":"सामान्य","urg.urgent":"तत्काल","urg.emergency":"जीवन-सुरक्षा",
+  "rep.titleL":"संक्षिप्त शीर्षक","rep.title.ph":"जैसे: वार्ड 2 का नौला सूख गया",
+  "rep.desc":"क्या हो रहा है?","rep.desc.h":"(केवल तथ्य — स्थान, कब से, किसे प्रभावित कर रहा है)","rep.desc.ph":"स्थान की जानकारी के साथ समस्या बताएँ…",
+  "rep.name":"आपका नाम","rep.name.h":"(वैकल्पिक)","rep.phone":"फोन","rep.phone.h":"(वैकल्पिक — अपडेट के लिए)",
+  "rep.consent":"यह प्रोटोटाइप कुछ सुरक्षित नहीं करता और कुछ नहीं भेजता। वास्तविक पायलट में व्यक्तिगत डेटा केवल केस फॉलो-अप के लिए, स्वीकृत डेटा-गोपनीयता समीक्षा के अंतर्गत लिया जाएगा।",
+  "rep.submit":"दर्ज करें → ट्रैकिंग क्रमांक पाएँ",
+  "trk.title":"अपना केस ट्रैक करें",
+  "trk.lead":"हर स्वीकृत केस में नाम वाला जिम्मेदार, पड़ावों की श्रृंखला और एस्केलेशन मार्ग दिखता है। विवरण के लिए किसी भी केस पर टैप करें।",
+  "trk.empty":"इस श्रेणी में अभी कोई केस नहीं।",
+  "f.all":"सभी","f.water":"जल","f.road":"सड़क","f.border":"सीमांत गाँव","f.waste":"कचरा / पिरुल","f.scheme":"योजना जानकारी",
+  "alr.title":"आधिकारिक चेतावनी व तैयारी",
+  "alr.lead":"अधिकृत चेतावनी जैसी जारी हुई, वैसी ही दिखाई जाती हैं — जारीकर्ता प्राधिकरण, समय, वैधता और मूल वर्गीकरण यथावत रहते हैं; PARVAT इन्हें कभी बदलता नहीं।",
+  "alr.disc":"<b>डेमो सूचना:</b> नीचे की कार्ड सिर्फ काल्पनिक उदाहरण हैं। वास्तविक पायलट में ये अनुमत फीड — NDMA SACHET, IMD, USDMA — से आएँगे, जो इकलौते आधिकारिक चेतावनी चैनल हैं। PARVAT कभी चेतावनी जारी, बदल या पुनर्व्याख्या नहीं करता।",
+  "alr.prep":"साथ दी गई स्थानीय तैयारी","alr.contacts":"ये नंबर तैयार रखें",
+  "alr.do":"मानसून से पहले — करें",
+  "do1":"वार्ड सदस्य के साथ घर के पास की नालियाँ/नल्ले साफ करें","do2":"गाँव के नौलों-धारों का मौसमी नोट सहित पंजीकरण कराएँ","do3":"गाँव की संपर्क सूची की छपी प्रति घर पर रखें","do4":"ग्राम सभा में आस्रय स्थल और संवेदनशील घरों की सूची तय करें",
+  "alr.dont":"कभी न करें",
+  "dont1":"अनजान सोशल मीडिया से आई \u201cचेतावनी\u201d के स्क्रीनशॉट न फैलाएँ","dont2":"बारिश के बाद डूबी पुलियाओं और ढलानों से न चलें","dont3":"नेटवर्क गिरने पर ऐप का इंतज़ार न करें — पंचायत सायरन/मंडन व्यवस्था अपनाएँ","dont4":"आधिकारिक चेतावनी बदलने या अपनी व्याख्या बताने वाले पर भरोसा न करें",
+  "alr.offline":"ऑफलाइन तैयारी पैक",
+  "alr.offline.p":"पहले से उपलब्ध दिशानिर्देश, गाँव की संपर्क निर्देशिका और सुलभ प्रारूप (हिंदी व स्थानीय भाषाएँ, वॉइस-फ्रेंडली) पंचायत सहायता केंद्र पर मिलते हैं। नेटवर्क बंद होने पर ऐप ताज़ा जानकारी की गारंटी नहीं दे सकता — तैयारी में गैर-डिजिटल व्यवस्थाएँ भी ज़रूरी हैं।",
+  "alr.issued":"जारीकर्ता","alr.valid":"वैधता","alr.pairH":"साथ की स्थानीय दिशानिर्देश (सत्यापित, पूर्व-स्वीकृत)",
+  "cnv.title":"गाँव की संगम (कन्वर्जेंस) योजना",
+  "cnv.lead":"PARVAT दिखाता है कि कौन-सी मौजूदा योजनाएँ गाँव की प्राथमिकताओं को पहले से कवर करती हैं — और असली कमी कहाँ है — ताकि काम हर ज़रूरत के लिए नई योजना माँगने की बजाय मौजूद वित्त से जुड़े। प्राथमिकताएँ ग्राम सभा सत्यापित करती है।",
+  "cnv.v1h":"पाख ग्राम पंचायत, चमोली",
+  "cnv.v1p1":"87 घर · 4 पंजीकृत जल स्रोत","cnv.v1p2":"सड़क: PMGSY लिंक — ठीक","cnv.v1p3":"कनेक्टिविटी: ऊपरी वार्ड में केवल 2G",
+  "cnv.th1":"गाँव की प्राथमिकता","cnv.th2":"मौजूदा कार्यक्रम","cnv.th3":"विभाग","cnv.th4":"स्थिति",
+  "cnv.r1c1":"वार्ड 2 में स्रोत पुनर्जीवन","cnv.r1c2":"सीमांत सड़क अंतिम-क्षेत्र मरम्मत","cnv.r1c3":"घरेलू नल कनेक्शन","cnv.r1c4":"SHG उत्पाद की मंडी जोड़",
+  "st.c":"पात्र — जुड़ा हुआ","st.p":"आंशिक — पात्रता जाँचें","st.g":"कमी — जोड़ बनाना ज़रूरी",
+  "cnv.v2h":"मुनस्यारी ब्लॉक गाँव, पिथौरागढ़",
+  "cnv.v2p1":"132 घर · 7 जल स्रोत, 2 घट रहे","cnv.v2p2":"कनेक्टिविटी: सर्दी में मोबाइल ब्लैकस्पॉट",
+  "cnv.v2i1":"VVP-I कार्य-श्रृंखला सक्रिय (सेवा कैंप पूर्ण)","cnv.v2i2":"पिरुल संग्रह — गेटेड: क्रेता सत्यापन लंबित","cnv.v2i3":"स्वास्थ्य उप-केंद्र के दिन अनियमित — जनपद समीक्षा में चिह्नित",
+  "cnv.v3h":"भटवारी ब्लॉक गाँव, उत्तरकाशी",
+  "cnv.v3p1":"64 घर · 3 जल स्रोत","cnv.v3p2":"सड़क: स्कूल के पास पुलिया क्षतिग्रस्त (केस PS-2026-0138)",
+  "cnv.v3i1":"पुलिया मरम्मत PMGSY को भेजी गई — निर्णय पड़ाव चल रहा","cnv.v3i2":"नाली कार्यों के लिए MGNREGA चिह्नित","cnv.v3i3":"USDMA सामग्री से तैयारी अभ्यास निर्धारित",
+  "cnv.note":"पात्रता हमेशा योजना की वर्तमान दिशानिर्देश और विभागीय स्वीकृति के अनुसार है — इस स्क्रीन पर कुछ भी स्वतः अधिकार नहीं दर्शाता। संवेदनशील घरेलू या सुरक्षा-संबंधी जानकारी कभी प्रकाशित नहीं होती।",
+  "cir.title":"संसाधन चक्र — पहले क्रेता",
+  "cir.lead":"जब तक डाउनस्ट्रीम प्रोसेसर/क्रेता, गुणवत्ता मानक और चालू परिवहन लागत मॉडल साबित न हो, किसी कचरा-धारा को बड़े पैमाने पर नहीं बढ़ाया जाता। पहाड़ी भूगोल में परिवहन लागत सामग्री की कीमत से ज़्यादा हो सकती है — इसलिए पहले आँकड़े।",
+  "cir.gate":"फेज़ गेट 3 — बंद:",
+  "cir.gate.p":" क्रेता की लिखित सत्यापन, यूनिट अर्थशास्त्र पास और श्रमिक भुगतान/सुरक्षा शर्तों की स्वीकृति तक बड़े पैमाने का संग्रह बंद रहेगा। नीचे के आँकड़े पायलट आकलन के लिए उदाहरण-स्वरूप डेमो मान हैं।",
+  "cir.pirul.h":"पिरुल (पाइन सुईयाँ)","cir.pirul.st":"क्रेता असत्यापित — गेटेड",
+  "cir.pirul.p":"संभावित क्रेता: बायोचार/ब्रिकेट यूनिट (डेमो) — लिखित रुचि का सत्यापन चल रहा। मौसमी आपूर्ति आकलन: मई–जून, संग्रह त्रिज्या 22 किमी।",
+  "cir.th1":"यूनिट अर्थशास्त्र (प्रति किलो, उदाहरण)","cir.th2":"₹",
+  "cir.e1":"संग्रह श्रम (बिंदु पर तौल)","cir.e2":"छँटाई, भंडारण, नमी-हानि","cir.e3":"परिवहन — 22 किमी समेकन मार्ग","cir.e4":"क्रेता पर प्रोसेसिंग शुल्क","cir.e5":"प्रशासन","cir.e6":"पूर्ण लागत","cir.e7":"क्रेता की संविदा कीमत","cir.e8":"निपटान-बचत क्रेडिट (वन विभाग)","cir.e9":"शुद्ध मार्जिन",
+  "cir.pirul.verdict":"निष्कर्ष: इस त्रिज्या पर व्यवहार्य नहीं — किसी भी पायलट संग्रह से पहले मार्ग समेकन या स्पष्ट लोक-हित सब्सिडी निर्णय चाहिए।",
+  "cir.plas.h":"प्लास्टिक (MLP)","cir.plas.st":"आकलन",
+  "cir.plas.p":"मार्ग: EPR-पंजीकृत रीसायक्लर (डेमो) के माध्यम से अधिकृत संग्रह व प्रोसेसिंग। केवल QR रिकॉर्ड से EPR प्रमाणपत्र नहीं बनता — लेन-देन केवल अधिकृत संस्थाओं से, लागू नियमों के अंतर्गत।",
+  "cir.plas1":"रीसायक्लर क्षमता व कीमत सूत्र — सत्यापन जारी","cir.plas2":"सूखे-कचरा शेड से परिवहन समेकन — लागत जाँच लंबित","cir.plas3":"अस्वीकृति/मिलावट नियम प्रोसेसर के साथ तय",
+  "cir.workers":"श्रमिक सुरक्षा — संचालन से पहले सहमत",
+  "cir.w1":"सत्यापित वेयरब्रिज वजन पर भुगतान, उसी सप्ताह निपटान","cir.w2":"दस्ताने, मास्क और सुरक्षित संभाल प्रशिक्षण","cir.w3":"गुणवत्ता-अस्वीकृति का कारण दर्ज — चुपचाप कटौती कभी नहीं","cir.w4":"जनपद नोडल अधिकारी तक शिकायत मार्ग; लागत, बिक्री व प्रोत्साहन के अलग बहीखाते",
+  "dsh.title":"जन-जवाबदेही डैशबोर्ड",
+  "dsh.lead":"PARVAT को सेवा निष्पादन पर आँका जाता है — ऐप डाउनलोड या QR स्कैन पर नहीं। यह स्क्रीन केवल समेकित प्रदर्शन दिखाती है; व्यक्तिगत डेटा या सुरक्षा-संवेदनशील स्थान नहीं।",
+  "dsh.t1":"केस (पायलट)","dsh.l1":"स्वीकृत और नाम वाले कार्यालय को भेजे गए",
+  "dsh.t2":"नाम वाली जिम्मेदारी","dsh.l2":"स्वीकृत केसों में जिम्मेदार भूमिका तय — सामान्य इनबॉक्स नहीं",
+  "dsh.t3":"माध्य पावती समय","dsh.l3":"दर्ज → पावती (डेमो आधाररेखा)",
+  "dsh.t4":"जल स्रोत","dsh.l4":"पंजीकृत · 31 में मौसमी दोहराव अवलोकन",
+  "dsh.t5":"अभी एस्केलेटेड","dsh.l5":"विलंबित केस पर्यवेक्षी श्रृंखला के सामने दृश्य",
+  "dsh.t6":"पुनर्प्राप्त सामग्री","dsh.l6":"क्रेता वेयरब्रिज सत्यापित — संग्रह गेटेड (गेट 3), इसलिए ईमानदार संख्या शून्य",
+  "dsh.bh":"पड़ाव-स्तर अनुसार केस",
+  "dsh.note":"उपयुक्त साक्ष्य के बिना बंद केस पायलट के अपने ऑडिट में अनिराकृत ही गिना जाता है — ऊपरी बंदी को प्रोत्साहन नहीं।",
+  "abt.title":"PARVAT क्या है — और क्या नहीं",
+  "abt.lead":"उत्तराखंड के लिए प्रस्तावित सरकारी-अधिकृत संगम व जवाबदेही परत — संस्थागत नवाचार, AI दावा नहीं।",
+  "abt.ish":"PARVAT है",
+  "abt.i1":"एक नीति-संगम व क्रियान्वयन ढाँचा","abt.i2":"मौजूदा तंत्रों में मुद्दों को भेजने वाली सहायता-पहुँच परत","abt.i3":"जिम्मेदारी, ट्रैकिंग, एस्केलेशन व सत्यापित परिणाम की व्यवस्था","abt.i4":"मौजूदा एजेंसियों की अधिकृत जानकारी उपयोग का मार्ग","abt.i5":"एक चरणबद्ध पायलट, जिसका विस्तार साक्ष्य पर निर्भर","abt.i6":"नागरिक सीमांत-विकास व लचीलापन प्रस्ताव",
+  "abt.noth":"PARVAT नहीं है",
+  "abt.n1":"NDMA, USDMA या विभागों का विकल्प","abt.n2":"विभागों के कार्य-प्रवाह दोहराता समानांतर शिकायत पोर्टल","abt.n3":"हर शिकायत के लिए निश्चित समय-सीमा का वादा","abt.n4":"नया AI मॉडल या स्वतंत्र चेतावनी तंत्र","abt.n5":"पहले दिन से पूरे राज्य की डेलिवरी की गारंटी","abt.n6":"सैन्य, खुफिया या निगरानी ढाँचा",
+  "abt.road":"24 माह का पायलट रोडमैप",
+  "ph.m1":"माह 1–3 · गेट 1","ph.t1":"तैयारी व अधिकृति","ph.p1":"पायलट क्लस्टर चयन, योजना-मैपिंग, नोडल भूमिकाएँ, डेटा-गोपनीयता समीक्षा, आधाररेखा। अधिकृति के बिना लॉन्च नहीं।",
+  "ph.m2":"माह 4–9 · गेट 2","ph.t2":"मूल सेवाएँ सक्रिय","ph.p2":"आधिकारिक जानकारी लिंक, चयनित मुद्दों की रिपोर्टिंग-रूटिंग, पंचायत सहायता। वर्कफ्लो न जुड़ें तक विस्तार नहीं।",
+  "ph.m3":"माह 10–15 · गेट 3","ph.t3":"पर्यावरण व आजीविका मॉड्यूल","ph.p3":"जल-स्रोत निगरानी, क्रेता-पहले सामग्री आकलन। सत्यापित क्रेता व पास अर्थशास्त्र के बिना संग्रह नहीं।",
+  "ph.m4":"माह 16–21","ph.t4":"सीमांत-समुदाय संगम","ph.p4":"पात्र सीमांत-गाँव सेवा जोड़ों और स्वीकृत उद्यम कनेक्शन को गहरा करना।",
+  "ph.m5":"माह 22–24 · गेट 4","ph.t5":"मूल्यांकन व निर्णय","ph.p5":"स्वतंत्र ऑडिट, ईमानदार विकल्प: बंद करें, नए सिरे से बनाएँ, या साक्ष्य पर क्रमिक विस्तार।",
+  "abt.aih":"प्रौद्योगिकी स्थिति",
+  "abt.aip":"पहले नियम-आधारित वर्कफ्लो और अधिकृत तंत्र। AI बाद में, वह भी सीमित — भाषा/वर्गीकरण सहायता, मानव समीक्षा सहित; चेतावनी, निकासी मार्ग या पात्रता निर्णय कभी नहीं।",
+  "dlg.advance":"अगला पड़ाव आगे बढ़ाएँ (डेमो)","dlg.escalate":"एस्केलेशन दर्ज करें (डेमो)",
+  "dlg.dept":"जिम्मेदार कार्यालय","dlg.owner":"नाम वाला जिम्मेदार","dlg.filed":"दर्ज","dlg.milestones":"पड़ाव श्रृंखला",
+  "dlg.chainT":"विलंब होने पर एस्केलेशन मार्ग","dlg.chain":"ब्लॉक समन्वय → जनपद नोडल अधिकारी → जिलाधीश / राज्य स्टीयरिंग समूह",
+  "dlg.evidence":"पूर्णता साक्ष्य","dlg.status":"स्थिति","dlg.esc":"एस्केलेटेड",
+  "st.esc":"एस्केलेटेड",
+  "ms0":"दर्ज","ms1":"पावती","ms2":"सत्यापित","ms3":"निर्णय","ms4":"धन चिह्नित","ms5":"कार्य जारी","ms6":"पूर्ण — साक्ष्य सत्यापित",
+  "evid.1":"नौले की चिनाई मरम्मत जूनियर इंजीनियर द्वारा स्थल पर सत्यापित; ग्राम पंचायत हस्ताक्षरित फोटो लॉग; जल-स्रोत पंजिका में रखरखाव नोट।",
+  "evid.2":"MGNREGA वर्क ऑर्डर से नाली सफाई; BDO सत्यापित पूर्णता फोटो-सेट; पहली बारिश के बाद जल-प्रवाह जाँच।",
+  "ct.141":"वार्ड 2 का नौला सूख गया","ct.138":"प्राथमिक स्कूल के पास पुलिया क्षतिग्रस्त","ct.135":"सर्दी में मोबाइल कनेक्टिविटी ब्लैकस्पॉट","ct.129":"निवेदन: वार्ड 1 में सूखा-कचरा संग्रह बिंदु","ct.122":"धारा-3 का जल-प्रवाह घट रहा","ct.117":"जमी नाली से खेत डूब रहे हैं",
+  "alr.a1t":"भारी से बहुत भारी वर्षा चेतावनी — चमोली व रुद्रप्रयाग","alr.a1p":"ढलानों, नल्लों व पुलियों से दूर रहें; पशुओं को आश्रय में ले जाएँ; टॉर्च, रेडियो व चार्ज्ड फोन तैयार रखें। गाँव का आस्रय स्थल: प्राथमिक विद्यालय परिसर।",
+  "alr.a2t":"शीत-लहर / पाला चेतावनी — ऊँचाई वाला उत्तरकाशी","alr.a2p":"पानी के पाइप जमने से बचाएँ; बुज़ुर्ग व अकेले रहने वाले घरों की जाँच करें; पशुओं का सूखा चारा भंडारित रखें।",
+  "alr.a3t":"सेल-ब्रॉडकास्ट परीक्षण संदेश (निर्धारित ड्रिल)","alr.a3p":"कोई कार्यवाही आवश्यक नहीं। यह ड्रिल पायलट गाँवों के हर हैंडसेट तक चेतावनी-मार्ग जाँचती है; जिस गाँव तक न पहुँचे, पंचायत डेस्क पर बताएँ।",
+  "rt.h":"यह शिकायत कहाँ जाएगी",
+  "rt.water.dept":"वाटरशेड प्रबंधन निदेशालय / जल निगम","rt.water.off":"जनपद वाटरशेड अधिकारी","rt.water.act":"स्रोत का क्षेत्रीय सत्यापन, फिर पंजिका अद्यतन व पात्र-कार्य जोड़",
+  "rt.road.dept":"PMGSY / लोक निर्माण विभाग","rt.road.off":"अधिशासी अभियंता (सड़क)","rt.road.act":"स्थल निरीक्षण व योजना-पात्रता जाँच",
+  "rt.border.dept":"वाइब्रेंट विलेज प्रोग्राम — जनपद इकाई","rt.border.off":"जनपद नोडल अधिकारी (VVP)","rt.border.act":"ग्राम सभा प्राथमिकता सूची से संगम समीक्षा",
+  "rt.waste.dept":"नगर पालिका + वन विभाग (पिरुल)","rt.waste.off":"कचरा सेल प्रभारी","rt.waste.act":"कोई संग्रह-योजना से पहले क्रेता-पहले गेट जाँच",
+  "rt.scheme.dept":"जनपद हेल्प डेस्क / CSC नेटवर्क","rt.scheme.off":"पायलट सेवा डेस्क अधिकारी","rt.scheme.act":"सत्यापित जानकारी या सहायता रेफरल — पात्रता का वादा नहीं",
+  "rt.other.dept":"जनपद नोडल अधिकारी (PARVAT पायलट)","rt.other.off":"जनपद नोडल अधिकारी","rt.other.act":"तीन कार्य-दिवसों में ट्रायाज",
+  "rs.h":"शिकायत दर्ज — डेमो","rs.p":"वास्तविक पायलट में यह शिकायत नीचे दिए कार्यालय की पावती-पंक्ति में जाती, लक्ष्य: 48 घंटों में पावती। वास्तव में कुछ नहीं भेजा गया — यह प्रोटोटाइप है।",
+  "rs.view":"केस ट्रैकिंग देखें",
+  "t.submitted":"शिकायत दर्ज (डेमो)। ट्रैकिंग क्रमांक मिला — कहीं कुछ नहीं भेजा गया।",
+  "t.advanced":"पड़ाव आगे बढ़ा (डेमो)",
+  "t.escalated":"एस्केलेशन दर्ज — पर्यवेक्षी श्रृंखला के सामने दृश्य (डेमो)",
+  "t.emergency":"जीवन-सुरक्षा आपात — तुरंत 112 / 1077 / 108 पर कॉल करें। किसी ऐप का इंतज़ार न करें।",
+  "t.done":"केस पूर्ण और साक्ष्य-सत्यापित है।",
+  "t.needTitle":"पहले एक संक्षिप्त शीर्षक लिखें।",
+  "ft.l1":"एप्लिकेशन प्रोटोटाइप v0.1 — VBYLD प्रस्तुति डेमो के लिए। सिंगल-फाइल स्टैटिक ऐप; कोई वास्तविक सरकारी एकीकरण नहीं, कोई असली डेटा नहीं। केवल काल्पनिक डेमो सामग्री।",
+  "ft.l2":"सरकारी तंत्र के बगल में दूसरा तंत्र न बनाएँ — मौजूदा तंत्रों को पर्वतीय नागरिक के लिए साथ काम करने दें।"
+}
+};
+
+// ============ demo data ============
+const SEV = { bad:"chip bad", warn:"chip warn", info:"chip info" };
+const ALERTS = [
+  { sev:"bad", auth:"IMD Dehradun (via SACHET)", issued:"30 Nov 2026, 10:30 IST", valid:"24 hours from issue", cls:"ORANGE — SIGNIFICANT", tk:"alr.a1t", pk:"alr.a1p" },
+  { sev:"warn", auth:"USDMA advisory", issued:"29 Nov 2026, 16:00 IST", valid:"72 hours", cls:"ADVISORY — ORIGINAL TEXT", tk:"alr.a2t", pk:"alr.a2p" },
+  { sev:"info", auth:"NDMA — SACHET cell broadcast", issued:"05 Dec 2026, 11:00 IST (scheduled)", valid:"Single test broadcast", cls:"TEST MESSAGE", tk:"alr.a3t", pk:"alr.a3p" }
+];
+const STAGES = 7;
+const ROUTES = {
+  water:{dept:{en:"Watershed Management Directorate / Jal Nigam",hi:"वाटरशेड प्रबंधन निदेशालय / जल निगम"},off:{en:"District Watershed Officer",hi:"जनपद वाटरशेड अधिकारी"},act:{en:"Field verification of the source, then register update and eligible-work linkage",hi:"स्रोत का क्षेत्रीय सत्यापन, फिर पंजिका अद्यतन व पात्र-कार्य जोड़"}},
+  road:{dept:{en:"PMGSY / Public Works Department",hi:"PMGSY / लोक निर्माण विभाग"},off:{en:"Executive Engineer (Roads)",hi:"अधिशासी अभियंता (सड़क)"},act:{en:"Site inspection and scheme-eligibility check",hi:"स्थल निरीक्षण व योजना-पात्रता जाँच"}},
+  border:{dept:{en:"Vibrant Villages Programme — district unit",hi:"वाइब्रेंट विलेज प्रोग्राम — जनपद इकाई"},off:{en:"District Nodal Officer (VVP)",hi:"जनपद नोडल अधिकारी (VVP)"},act:{en:"Convergence review against the Gram Sabha priority list",hi:"ग्राम सभा प्राथमिकता सूची से संगम समीक्षा"}},
+  waste:{dept:{en:"Nagar Palika + Forest Department (pirul)",hi:"नगर पालिका + वन विभाग (पिरुल)"},off:{en:"Waste Cell In-charge",hi:"कचरा सेल प्रभारी"},act:{en:"Buyer-first gate check before any collection planning",hi:"कोई संग्रह-योजना से पहले क्रेता-पहले गेट जाँच"}},
+  scheme:{dept:{en:"District help desk / CSC network",hi:"जनपद हेल्प डेस्क / CSC नेटवर्क"},off:{en:"Pilot Service Desk Officer",hi:"पायलट सेवा डेस्क अधिकारी"},act:{en:"Verified information or assisted referral — no eligibility promises",hi:"सत्यापित जानकारी या सहायता रेफरल — पात्रता का वादा नहीं"}},
+  other:{dept:{en:"District Nodal Officer (PARVAT pilot)",hi:"जनपद नोडल अधिकारी (PARVAT पायलट)"},off:{en:"District Nodal Officer",hi:"जनपद नोडल अधिकारी"},act:{en:"Triage within three working days",hi:"तीन कार्य-दिवसों में ट्रायाज"}}
+};
+const CASES = [
+  { id:"PS-2026-0141", num:"141", cat:"water", urg:"normal", village:"Pakh, Chamoli (demo)", dept:{en:"Watershed Management Directorate / Jal Nigam",hi:"वाटरशेड प्रबंधन निदेशालय / जल निगम"}, off:{en:"District Watershed Officer",hi:"जनपद वाटरशेड अधिकारी"}, created:"04 Nov 2026", stage:5, esc:false, evid:0 },
+  { id:"PS-2026-0138", num:"138", cat:"road", urg:"urgent", village:"Bhatwari, Uttarkashi (demo)", dept:{en:"PMGSY / Public Works Department",hi:"PMGSY / लोक निर्माण विभाग"}, off:{en:"Executive Engineer (Roads)",hi:"अधिशासी अभियंता (सड़क)"}, created:"12 Nov 2026", stage:3, esc:false, evid:0 },
+  { id:"PS-2026-0135", num:"135", cat:"border", urg:"normal", village:"Munsyari, Pithoragarh (demo)", dept:{en:"Vibrant Villages Programme — district unit",hi:"वाइब्रेंट विलेज प्रोग्राम — जनपद इकाई"}, off:{en:"District Nodal Officer (VVP)",hi:"जनपद नोडल अधिकारी (VVP)"}, created:"18 Nov 2026", stage:2, esc:true, evid:0 },
+  { id:"PS-2026-0129", num:"129", cat:"waste", urg:"normal", village:"Pakh, Chamoli (demo)", dept:{en:"Nagar Palika + Forest Department (pirul)",hi:"नगर पालिका + वन विभाग (पिरुल)"}, off:{en:"Waste Cell In-charge",hi:"कचरा सेल प्रभारी"}, created:"21 Nov 2026", stage:1, esc:false, evid:0 },
+  { id:"PS-2026-0122", num:"122", cat:"water", urg:"normal", village:"Munsyari, Pithoragarh (demo)", dept:{en:"Watershed Management Directorate / Jal Nigam",hi:"वाटरशेड प्रबंधन निदेशालय / जल निगम"}, off:{en:"District Watershed Officer",hi:"जनपद वाटरशेड अधिकारी"}, created:"02 Oct 2026", stage:6, esc:false, evid:1 },
+  { id:"PS-2026-0117", num:"117", cat:"road", urg:"normal", village:"Bhatwari, Uttarkashi (demo)", dept:{en:"PMGSY / Public Works Department",hi:"PMGSY / लोक निर्माण विभाग"}, off:{en:"Executive Engineer (Roads)",hi:"अधिशासी अभियंता (सड़क)"}, created:"28 Sep 2026", stage:6, esc:false, evid:2 }
+];
+</script>
+<script>
+"use strict";
+// small additions to dictionary
+DICT.en["alr.cls"] = "Classification";
+DICT.hi["alr.cls"] = "वर्गीकरण";
+
+// ============ state ============
+let lang = "en";
+let curFilter = "all";
+let nextNum = 142;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+// ============ helpers ============
+function T(key){ return (DICT[lang] && DICT[lang][key]) || DICT.en[key] || key; }
+function L(field){ return (field && (field[lang] || field.en)) || ""; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function todayStr(){
+  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const d = new Date();
+  return d.getDate() + " " + m[d.getMonth()] + " " + d.getFullYear();
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2800);
+}
+
+// ============ i18n apply ============
+function applyI18n(){
+  $$("[data-i18n]").forEach(el=>{
+    const val = T(el.getAttribute("data-i18n"));
+    if(val.indexOf("<") !== -1){ el.innerHTML = val; } else { el.textContent = val; }
+  });
+  $$("[data-i18n-ph]").forEach(el=>{ el.setAttribute("placeholder", T(el.getAttribute("data-i18n-ph"))); });
+  document.documentElement.lang = lang;
+}
+
+// ============ tabs ============
+function showTab(name){
+  $$(".tab-btn").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  $$(".tab-panel").forEach(p=>p.classList.toggle("active", p.id === "panel-" + name));
+  window.scrollTo({top:0, behavior:"smooth"});
+  if(name === "track") renderCases();
+  if(name === "dash") renderDash();
+}
+
+// ============ alerts ============
+function alertCardHTML(a){
+  const meta = (txt) => `<span class="meta">${esc(txt)}</span>`;
+  return `<div class="card alert-card ${a.sev === "bad" ? "" : a.sev}">
+    <div class="alert-head">
+      <span class="${SEV[a.sev]}"><span class="dot"></span>${esc(a.cls)}</span>
+      <h3>${esc(T(a.tk))}</h3>
+    </div>
+    <div class="alert-meta">
+      ${meta(T("alr.issued") + ": " + a.auth)}
+      ${meta(a.issued)}
+      ${meta(T("alr.valid") + ": " + a.valid)}
+      ${meta(T("alr.cls") + ": " + a.cls)}
+    </div>
+    <div class="pair-box">
+      <h4>${esc(T("alr.pairH"))}</h4>
+      <p style="font-size:.82rem;">${esc(T(a.pk))}</p>
+    </div>
+  </div>`;
+}
+function renderAlerts(){ $("#alertCards").innerHTML = ALERTS.map(alertCardHTML).join(""); }
+function renderHomeAlert(){
+  const a = ALERTS[0];
+  const metaDark = (txt) => `<span style="font-family:var(--font-num);font-size:.68rem;color:#9FB8BC;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:3px 8px;">${esc(txt)}</span>`;
+  $("#homeAlert").innerHTML = `
+    <h3 style="font-family:var(--font-heading);font-size:clamp(1rem,3.8vw,1.15rem);margin-bottom:8px;">${esc(T(a.tk))}</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      ${metaDark(T("alr.issued") + ": " + a.auth)}
+      ${metaDark(a.issued)}
+      ${metaDark(T("alr.valid") + ": " + a.valid)}
+    </div>
+    <p style="font-size:.85rem;color:#C6D8DA;">${esc(T(a.pk))}</p>
+    <button class="btn primary small" style="margin-top:12px;" data-goto="alerts">${esc(T("qa.alerts"))} →</button>`;
+}
+
+// ============ cases ============
+function caseTitle(c){
+  if(c.mine) return c.titleObj.en;
+  return T("ct." + c.num);
+}
+function stageChipClass(stage){
+  if(stage === 6) return "chip ok";
+  if(stage === 5) return "chip saffron";
+  if(stage >= 3) return "chip warn";
+  if(stage >= 1) return "chip info";
+  return "chip slate";
+}
+function renderCases(){
+  const list = CASES.filter(c => curFilter === "all" || c.cat === curFilter);
+  const box = $("#caseList");
+  if(list.length === 0){ box.innerHTML = `<p style="color:var(--muted);font-size:.9rem;">${esc(T("trk.empty"))}</p>`; return; }
+  box.innerHTML = list.map(c=>`
+    <button class="case-item" data-id="${c.id}">
+      <div class="case-top">
+        <span class="case-id">${esc(c.id)}</span>
+        <h3>${esc(caseTitle(c))}</h3>
+        ${c.esc ? `<span class="chip bad"><span class="dot"></span>${esc(T("st.esc"))}</span>` : ""}
+        <span class="${stageChipClass(c.stage)}"><span class="dot"></span>${esc(T("ms" + c.stage))}</span>
+      </div>
+      <div class="case-sub">${esc(c.village)} · ${esc(L(c.dept))} · ${esc(T("dlg.filed"))}: ${esc(c.created)}</div>
+    </button>`).join("");
+  $$("#caseList .case-item").forEach(b=>b.addEventListener("click", ()=>openCase(b.dataset.id)));
+}
+function timelineHTML(c){
+  let html = `<h4 style="font-family:var(--font-heading);color:var(--primary);font-size:.85rem;margin-top:14px;">${esc(T("dlg.milestones"))}</h4><ul class="timeline">`;
+  for(let i=0;i<STAGES;i++){
+    const done = i <= c.stage;
+    const current = i === c.stage + 1;
+    html += `<li class="${done ? "done" : (current ? "current" : "")}">
+      <span class="node"></span>
+      <b>${esc(T("ms" + i))}</b>
+      ${current ? `<span class="when">${esc(T("dlg.status"))}: ${esc(T("ms" + (c.stage+1)))}</span>` : ""}
+    </li>`;
+  }
+  return html + "</ul>";
+}
+function openCase(id){
+  const c = CASES.find(x=>x.id===id);
+  if(!c) return;
+  $("#dlgTitle").textContent = c.id + " · " + caseTitle(c);
+  const urgCls = c.urg === "emergency" ? "chip bad" : (c.urg === "urgent" ? "chip warn" : "chip info");
+  $("#dlgBody").innerHTML = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <span class="chip slate">${esc(T("cat." + c.cat))}</span>
+      <span class="${urgCls}">${esc(T("urg." + (c.urg === "mine" ? "normal" : c.urg)))}</span>
+      <span class="chip slate">${esc(c.village)}</span>
+      ${c.esc ? `<span class="chip bad"><span class="dot"></span>${esc(T("dlg.esc"))}</span>` : ""}
+      <span class="${stageChipClass(c.stage)}"><span class="dot"></span>${esc(T("ms" + c.stage))}</span>
+    </div>
+    <div class="owner-box">
+      <b>${esc(T("dlg.dept"))}:</b> ${esc(L(c.dept))}<br>
+      <b>${esc(T("dlg.owner"))}:</b> ${esc(L(c.off))}<br>
+      <b>${esc(T("dlg.filed"))}:</b> ${esc(c.created)}
+    </div>
+    ${timelineHTML(c)}
+    ${c.stage === 6 && c.evid ? `<div class="pair-box" style="border-color:var(--ok);"><h4 style="color:var(--ok);">${esc(T("dlg.evidence"))}</h4><p style="font-size:.82rem;">${esc(T("evid." + c.evid))}</p></div>` : ""}
+    <p style="font-size:.75rem;color:var(--muted);margin-top:12px;"><b>${esc(T("dlg.chainT"))}:</b> ${esc(T("dlg.chain"))}</p>`;
+  $("#caseOverlay").classList.add("open");
+  $("#dlgAdvance").onclick = ()=>{
+    if(c.stage >= STAGES - 1){ toast(T("t.done")); return; }
+    c.stage += 1;
+    openCase(id); renderCases(); renderDash();
+    toast(T("t.advanced") + " → " + T("ms" + c.stage));
+  };
+  $("#dlgEscalate").onclick = ()=>{
+    c.esc = true;
+    openCase(id); renderCases(); renderDash();
+    toast(T("t.escalated"));
+  };
+}
+function closeCase(){ $("#caseOverlay").classList.remove("open"); }
+
+// ============ dashboard ============
+function renderDash(){
+  $("#dTotal").textContent = CASES.length;
+  $("#dOwner").textContent = "100%";
+  $("#dEsc").textContent = CASES.filter(c=>c.esc).length;
+  const counts = new Array(STAGES).fill(0);
+  CASES.forEach(c=>counts[c.stage]++);
+  const max = Math.max(1, ...counts);
+  $("#dBars").innerHTML = counts.map((n,i)=>`
+    <div class="bar-row">
+      <span class="lbl">${esc(T("ms" + i))}</span>
+      <div class="bar-track"><div class="bar-fill ${i===6 ? "ok" : (i===5 ? "acc" : "")}" style="width:${Math.round(n/max*100)}%;"></div></div>
+      <span class="n">${n}</span>
+    </div>`).join("");
+}
+
+// ============ report form ============
+function renderRoutePreview(){
+  const cat = $("#fCat").value;
+  const r = ROUTES[cat];
+  $("#routePreview").innerHTML = `
+    <b>${esc(T("rt.h"))}</b>
+    <div class="row">
+      <span class="chip info"><span class="dot"></span>${esc(L(r.dept))}</span>
+      <span class="chip slate">${esc(L(r.off))}</span>
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin-top:6px;">${esc(L(r.act))}</p>`;
+}
+function bindReport(){
+  $("#fCat").addEventListener("change", renderRoutePreview);
+  $("#reportForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const urg = document.querySelector('input[name="urg"]:checked').value;
+    if(urg === "emergency"){ toast(T("t.emergency")); return; }
+    const title = $("#fTitle").value.trim();
+    if(!title){ toast(T("t.needTitle")); $("#fTitle").focus(); return; }
+    const cat = $("#fCat").value;
+    const r = ROUTES[cat];
+    const village = $("#fVillage").value === "other" ? T("rep.village.other") : $("#fVillage").value;
+    const id = "PS-2026-0" + (nextNum++);
+    CASES.unshift({
+      id, num:String(nextNum-1), cat, urg, village,
+      dept:r.dept, off:r.off, created: todayStr(),
+      stage:0, esc:false, evid:0, mine:true,
+      titleObj:{en:title, hi:title}
+    });
+    const box = $("#reportSuccess");
+    box.style.display = "block";
+    box.innerHTML = `
+      <div class="card" style="border-left:6px solid var(--ok);">
+        <div class="case-top" style="margin-bottom:6px;">
+          <span class="chip ok"><span class="dot"></span>${esc(T("rs.h"))}</span>
+          <span class="case-id">${esc(id)}</span>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted);">${esc(T("rs.p"))}</p>
+        <div class="owner-box" style="margin-top:8px;">
+          <b>${esc(T("dlg.dept"))}:</b> ${esc(L(r.dept))} · <b>${esc(T("dlg.owner"))}:</b> ${esc(L(r.off))}
+        </div>
+        <button class="btn dark small" style="margin-top:10px;" id="rsView">${esc(T("rs.view"))}</button>
+      </div>`;
+    $("#rsView").addEventListener("click", ()=>{ showTab("track"); openCase(id); });
+    $("#reportForm").reset();
+    renderRoutePreview();
+    renderCases(); renderDash();
+    toast(T("t.submitted"));
+  });
+}
+
+// ============ controls ============
+function bindControls(){
+  $$(".tab-btn").forEach(b=>b.addEventListener("click", ()=>showTab(b.dataset.tab)));
+  document.addEventListener("click", e=>{
+    const goto = e.target.closest("[data-goto]");
+    if(goto) showTab(goto.dataset.goto);
+  });
+  $("#trkFilters").addEventListener("click", e=>{
+    const chip = e.target.closest(".chip[data-filter]");
+    if(!chip) return;
+    curFilter = chip.dataset.filter;
+    $$("#trkFilters .chip").forEach(c=>c.setAttribute("aria-pressed", String(c === chip)));
+    renderCases();
+  });
+  $("#btnLang").addEventListener("click", ()=>{
+    lang = lang === "en" ? "hi" : "en";
+    $("#btnLang").textContent = lang === "en" ? "हिंदी" : "English";
+    $("#btnLang").setAttribute("aria-pressed", String(lang === "hi"));
+    applyI18n();
+    renderHomeAlert(); renderAlerts(); renderCases(); renderDash(); renderRoutePreview();
+    closeCase();
+  });
+  $("#btnAssist").addEventListener("click", ()=>{
+    const on = document.documentElement.classList.toggle("assist");
+    $("#btnAssist").setAttribute("aria-pressed", String(on));
+  });
+  $("#dlgClose").addEventListener("click", closeCase);
+  $("#caseOverlay").addEventListener("click", e=>{ if(e.target === e.currentTarget) closeCase(); });
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape") closeCase(); });
+}
+
+// ============ init ============
+applyI18n();
+renderHomeAlert();
+renderAlerts();
+renderCases();
+renderDash();
+renderRoutePreview();
+bindReport();
+bindControls();
+</script>
+</body>
+</html>
